@@ -19,6 +19,14 @@ El web replica la idea hexagonal del backend: el dominio no conoce Next.js, y lo
 - Crear reserva: `userId` sale de la sesión, no del body.
 - Imágenes remotas: solo `http`/`https`.
 
+## Portal de pagos (Wompi)
+
+- `features/payments/wompi-payment-portal.tsx` cobra Tarjeta, Nequi, PSE, Botón Bancolombia y QR dentro de CanchaYa, en `/reservas/[id]/pagar` y en el pago de inscripciones a eventos. Bre-B sigue como transferencia a la llave (la liquida el super admin).
+- La tarjeta se tokeniza en el navegador directo contra `https://{sandbox|production}.wompi.co/v1/tokens/cards` con la llave pública: el número nunca pasa por el BFF ni por el backend. Por eso la CSP permite esos dos hosts en `connect-src`.
+- El BFF solo reenvía medio, aceptación de contratos y datos del pagador (validados con `directPaymentSchema`). El monto y la referencia los pone el backend.
+- El estado se consulta cada 4 s (máx. ~5 min) en `GET /api/.../payments/:reference/status`; el backend pregunta a Wompi con la llave privada y aplica el resultado. Las redirecciones al banco solo aceptan `https`.
+- Para que funcione con dinero real, el super admin carga en `/admin/pagos` las llaves de producción de Wompi: pública, privada, secreto de integridad y secreto de eventos, y en Wompi se registra la URL de eventos `https://<api>/payments/webhooks/wompi`.
+
 ## Contrato del backend usado
 
 | Recurso | Rutas NestJS |
@@ -27,3 +35,4 @@ El web replica la idea hexagonal del backend: el dominio no conoce Next.js, y lo
 | Sedes | `/establishment/create\|get\|get/:id\|update/:id\|delete/:id` |
 | Canchas | `/field/create\|get\|get/:id\|update/:id\|delete/:id` |
 | Reservas | `/reservations`, `/reservations/user/:userId`, `/reservations/field/:fieldId`, `PUT .../cancel\|confirm` |
+| Portal de pagos | `GET /payments/wompi/portal`, `POST /reservations/:id/payments/wompi`, `GET /reservations/:id/payments/:reference/status`, `POST /events/registrations/:id/checkout/wompi`, `GET /events/registrations/:id/checkout/:reference/status` |

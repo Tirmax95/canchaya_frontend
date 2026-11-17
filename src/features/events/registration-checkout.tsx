@@ -2,9 +2,14 @@
 
 import { useI18n } from "@/core/i18n/provider";
 import type { RegistrationCheckoutContext } from "@/domain/events";
-import { isAllowedCheckoutUrl, type PublicPaymentIntent } from "@/domain/payments";
+import {
+  isAllowedCheckoutUrl,
+  isWompiDirectMethod,
+  type PublicPaymentIntent,
+} from "@/domain/payments";
 import { MethodChoice } from "@/features/booking/reservation-checkout";
 import { PaymentStatusBadge, RegistrationStatusBadge } from "@/features/events/event-badges";
+import { WompiPaymentPortal } from "@/features/payments/wompi-payment-portal";
 import { formatMoney } from "@/shared/lib/money";
 import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
@@ -40,6 +45,8 @@ export function RegistrationCheckout({
   const isPayable =
     registration.status === "pending_payment" && registration.paymentStatus === "pending";
   const amount = formatMoney(context.amountPesos, intlLocale, t("common.consult"));
+  const selectedMethod = context.methods.find((method) => method.methodId === selectedMethodId);
+  const isPortalMethod = Boolean(selectedMethod && isWompiDirectMethod(selectedMethod));
 
   /**
    * Propósito: Abre el cobro y redirige a la pasarela o muestra instrucciones.
@@ -157,7 +164,27 @@ export function RegistrationCheckout({
             </fieldset>
           )}
 
-          {intent?.instructions ? (
+          {isPortalMethod && selectedMethod ? (
+            <WompiPaymentPortal
+              key={selectedMethod.methodId}
+              method={selectedMethod}
+              amountLabel={amount}
+              payEndpoint={`/api/events/registrations/${registration.registrationId}/payments/wompi`}
+              statusEndpoint={(reference) =>
+                `/api/events/registrations/${registration.registrationId}/payments/${encodeURIComponent(reference)}/status`
+              }
+              resumeReference={
+                context.intent?.status === "pending" &&
+                context.intent.adapter === "wompi" &&
+                context.intent.methodCode === selectedMethod.code
+                  ? context.intent.reference
+                  : null
+              }
+              onApproved={() => router.refresh()}
+            />
+          ) : null}
+
+          {!isPortalMethod && intent?.instructions ? (
             <div className="rounded-[24px] border border-lime/25 bg-lime/8 p-5">
               <h3 className="font-display text-xl text-bone">{intent.instructions.title}</h3>
               {intent.instructions.destinationValue ? (
@@ -177,7 +204,7 @@ export function RegistrationCheckout({
           ) : null}
 
           <div className="flex flex-col gap-3 sm:flex-row">
-            {context.methods.length > 0 ? (
+            {context.methods.length > 0 && !isPortalMethod ? (
               <Button
                 className="flex-1"
                 isLoading={isWorking}
@@ -194,7 +221,7 @@ export function RegistrationCheckout({
                 {intent?.checkoutMode === "in_app" ? t("checkout.generateReference") : t("checkout.payNow")}
               </Button>
             ) : null}
-            {intent?.canConfirmLocally ? (
+            {intent?.canConfirmLocally && !isPortalMethod ? (
               <Button
                 className="flex-1"
                 variant="secondary"
