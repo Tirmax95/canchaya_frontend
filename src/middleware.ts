@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { publicOrigin } from "@/shared/lib/url";
 
 const PROTECTED_PREFIXES = [
   "/reservas",
@@ -93,8 +94,8 @@ export function middleware(request: NextRequest) {
   }
 
   if (!hasSessionCookie(request)) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
+    // Origen público: tras el proxy, request.nextUrl trae localhost:3001
+    const loginUrl = new URL("/login", publicOrigin(request.nextUrl.origin));
     loginUrl.searchParams.set("next", pathname);
     /**
      * Output:

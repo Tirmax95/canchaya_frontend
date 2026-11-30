@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isSafeImageSrc, toSafeInternalPath } from "./url";
+import { isSafeImageSrc, publicOrigin, toSafeInternalPath } from "./url";
 
 test("toSafeInternalPath conserva rutas internas", () => {
   assert.equal(toSafeInternalPath("/reservas?x=1#a"), "/reservas?x=1#a");
@@ -36,5 +36,19 @@ test("isSafeImageSrc rechaza javascript:, data: y rutas manipuladas", () => {
     "",
   ]) {
     assert.equal(isSafeImageSrc(candidate), false, candidate);
+  }
+});
+
+test("publicOrigin usa la URL pública configurada en vez del host interno", () => {
+  assert.equal(
+    publicOrigin("https://localhost:3001", "https://3-18-211-225.sslip.io/"),
+    "https://3-18-211-225.sslip.io",
+  );
+  assert.equal(publicOrigin("http://localhost:3001", "https://canchaya.co/app"), "https://canchaya.co");
+});
+
+test("publicOrigin cae al origen del request sin URL válida", () => {
+  for (const configured of [undefined, "", "canchaya.co", "javascript:alert(1)"]) {
+    assert.equal(publicOrigin("http://localhost:3001", configured), "http://localhost:3001");
   }
 });

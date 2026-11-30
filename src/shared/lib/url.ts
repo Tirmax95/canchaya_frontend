@@ -75,3 +75,26 @@ export function isSafeImageSrc(value: string | undefined | null): boolean {
    */
   return isSafeHttpUrl(value) || (typeof value === "string" && isUploadedCoverPath(value));
 }
+
+/**
+ * Propósito: Origen público de la web para armar redirecciones absolutas. Detrás de un proxy
+ * (Nginx + Next `standalone`) la URL del request trae la dirección interna (localhost:3001),
+ * así que manda `NEXT_PUBLIC_APP_URL`; sin ella (desarrollo) se usa el origen del request.
+ */
+export function publicOrigin(
+  requestOrigin: string,
+  configuredUrl: string | undefined = process.env.NEXT_PUBLIC_APP_URL,
+): string {
+  if (configuredUrl && isSafeHttpUrl(configuredUrl)) {
+    /**
+     * Output:
+     * @returns string — Origen configurado (p. ej. https://canchaya.co)
+     */
+    return new URL(configuredUrl).origin;
+  }
+  /**
+   * Output:
+   * @returns string — Origen del request (desarrollo o URL mal configurada)
+   */
+  return requestOrigin;
+}
