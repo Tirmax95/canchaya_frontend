@@ -48,7 +48,8 @@ test("publicOrigin usa la URL pública configurada en vez del host interno", () 
 });
 
 test("publicOrigin cae al origen del request sin URL válida", () => {
-  for (const configured of [undefined, "", "canchaya.co", "javascript:alert(1)"]) {
+  // Sin `undefined`: activaría el valor por defecto (NEXT_PUBLIC_APP_URL, definido en CI)
+  for (const configured of ["", "canchaya.co", "javascript:alert(1)"]) {
     assert.equal(publicOrigin("http://localhost:3001", configured), "http://localhost:3001");
   }
 });
