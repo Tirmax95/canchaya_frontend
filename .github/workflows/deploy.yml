@@ -26,7 +26,7 @@ env:
   NEXT_TELEMETRY_DISABLED: "1"
   BACKEND_URL: http://127.0.0.1:3000
   NEXT_PUBLIC_APP_NAME: CanchaYa
-  NEXT_PUBLIC_APP_URL: https://3-18-211-225.sslip.io
+  NEXT_PUBLIC_APP_URL: https://canchaya.app
 
 jobs:
   deploy:
