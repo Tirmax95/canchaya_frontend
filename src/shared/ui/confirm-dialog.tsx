@@ -171,7 +171,7 @@ export function ConfirmDialog({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         tabIndex={-1}
-        className="confirm-card-in relative w-full max-w-md overflow-hidden rounded-[28px] border border-white/10 bg-pitch shadow-[0_24px_80px_rgba(0,0,0,0.45)] outline-none"
+        className="confirm-card-in relative w-full max-w-md overflow-hidden rounded-2xl sm:rounded-[28px] border border-white/10 bg-pitch shadow-[0_24px_80px_rgba(0,0,0,0.45)] outline-none"
         onKeyDown={(event) => {
           if (event.key === "Escape") {
             event.stopPropagation();

@@ -155,7 +155,7 @@ export function TeamPanel({
       </form>
 
       {teams.map((team) => (
-        <article key={team.id} className="rounded-[28px] border border-white/8 bg-pitch p-5">
+        <article key={team.id} className="rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch p-4 sm:p-5">
           <h3 className="font-display text-2xl text-bone">{team.name}</h3>
           <p className="text-sm text-mist">
             {t("pickup.playersCount", { count: team.members.length })}

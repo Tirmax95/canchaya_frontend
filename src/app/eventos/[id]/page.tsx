@@ -202,7 +202,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
    * @returns JSX.Element — Ficha del evento
    */
   return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl space-y-6 sm:space-y-8 px-4 py-6 sm:py-10 sm:px-6">
       <header className="relative overflow-hidden rounded-[36px] border border-white/8 bg-pitch">
         <div
           className="h-56 bg-cover bg-center sm:h-72"
@@ -245,7 +245,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
       ) : null}
 
       {detail.champion ? (
-        <div className="flex items-center gap-4 rounded-[28px] border border-lime/30 bg-lime/10 px-6 py-5">
+        <div className="flex items-center gap-4 rounded-2xl sm:rounded-[28px] border border-lime/30 bg-lime/10 px-6 py-5">
           <span aria-hidden="true" className="text-3xl">
             🏆
           </span>
@@ -265,7 +265,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
             <EventRegistrationPanel detail={detail} captainTeams={captainTeams} isLoggedIn={Boolean(session)} />
           ) : null}
           {detail.venue ? (
-            <div className="space-y-3 rounded-[28px] border border-white/8 bg-pitch p-5">
+            <div className="space-y-3 rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch p-4 sm:p-5">
               <p className="text-xs uppercase tracking-[0.2em] text-lime">{t("events.venue")}</p>
               <Link
                 href={`/establecimientos/${detail.venue.establishmentId}`}

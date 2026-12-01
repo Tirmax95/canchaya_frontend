@@ -54,7 +54,7 @@ export function TenantAdminCard({ tenant }: { tenant: PlatformTenant }) {
    * @returns JSX.Element — Tarjeta del tenant
    */
   return (
-    <section className="rounded-[28px] border border-white/8 bg-pitch p-5">
+    <section className="rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">

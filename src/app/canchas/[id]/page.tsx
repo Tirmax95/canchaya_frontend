@@ -62,7 +62,7 @@ export default async function FieldDetailPage({
             src={field.imageFields}
             alt={t("catalog.courtName", { number: field.numberField })}
             fallbackLabel={field.numberField}
-            className="h-72 w-full rounded-[32px]"
+            className="h-72 w-full rounded-2xl sm:rounded-[32px]"
           />
           <PageHeader
             kicker={establishmentName}
@@ -74,7 +74,7 @@ export default async function FieldDetailPage({
             <span className="text-sm text-mist"> {t("catalog.perHour")}</span>
           </p>
         </div>
-        <div className="rounded-[32px] border border-white/8 bg-pitch p-6">
+        <div className="rounded-2xl sm:rounded-[32px] border border-white/8 bg-pitch p-4 sm:p-6">
           <h2 className="font-display text-3xl text-bone">{t("catalog.pickSlotTitle")}</h2>
           <p className="mt-2 mb-6 text-sm text-mist">{t("catalog.pickSlotHint")}</p>
           <ReservationComposer

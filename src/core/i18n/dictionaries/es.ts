@@ -39,6 +39,9 @@ export const esMessages = {
     unknownVenue: "Sede",
   },
   nav: {
+    home: "Inicio",
+    closeMenu: "Cerrar menú",
+    mainTabs: "Navegación principal",
     matches: "Partidos",
     challenges: "Retos",
     teams: "Equipos",

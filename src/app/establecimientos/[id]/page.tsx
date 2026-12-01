@@ -156,7 +156,7 @@ export default async function EstablishmentDetailPage({
    * @returns JSX.Element — Ficha de sede
    */
   return (
-    <div className="mx-auto max-w-6xl space-y-10 px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl space-y-6 sm:space-y-10 px-4 py-6 sm:py-10 sm:px-6">
       <header className="relative overflow-hidden rounded-[36px] border border-white/8 bg-pitch">
         <div
           className="h-64 bg-cover bg-center sm:h-80"
@@ -249,7 +249,7 @@ export default async function EstablishmentDetailPage({
 
         <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
           {contactLinks.length > 0 ? (
-            <div className="space-y-3 rounded-[28px] border border-white/8 bg-pitch p-5">
+            <div className="space-y-3 rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch p-4 sm:p-5">
               <h2 className="font-display text-lg text-bone">{t("venue.contact")}</h2>
               <ul className="space-y-1">
                 {contactLinks.map((link) => (
@@ -274,7 +274,7 @@ export default async function EstablishmentDetailPage({
             </div>
           ) : null}
 
-          <div className="space-y-3 rounded-[28px] border border-white/8 bg-pitch p-5">
+          <div className="space-y-3 rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch p-4 sm:p-5">
             <h2 className="flex items-center gap-2 font-display text-lg text-bone">
               <ContactIcon name="clock" className="text-lime" />
               {t("venue.hours")}
@@ -283,7 +283,7 @@ export default async function EstablishmentDetailPage({
           </div>
 
           {hasLocation(establishment) || directions ? (
-            <div className="space-y-3 rounded-[28px] border border-white/8 bg-pitch p-5">
+            <div className="space-y-3 rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch p-4 sm:p-5">
               <h2 className="flex items-center gap-2 font-display text-lg text-bone">
                 <ContactIcon name="route" className="text-lime" />
                 {t("venue.howToGetThere")}

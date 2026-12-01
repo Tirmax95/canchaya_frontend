@@ -2,25 +2,26 @@
 
 import { isAdmin, isStaff } from "@/core/auth/roles";
 import { useI18n } from "@/core/i18n/provider";
+import { useLogout } from "@/features/auth/use-logout";
 import { LanguageSwitcher } from "@/features/i18n/language-switcher";
+import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
 import { buttonClassName } from "@/shared/ui/button-styles";
-import { useConfirmAction } from "@/shared/ui/confirm-dialog";
 import { useSession } from "@/widgets/session-provider";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 /**
  * Propósito: Navegación principal con estado de sesión, idioma y logout seguro vía BFF.
+ * Con `hasMobileNav` (sesión con menú) en móvil queda como barra compacta de app: logo y
+ * avatar; idioma y "Salir" pasan a la hoja "Menú" de la barra inferior.
  */
-export function SiteHeader() {
+export function SiteHeader({ hasMobileNav = false }: { hasMobileNav?: boolean }) {
   const user = useSession();
   const pathname = usePathname();
-  const router = useRouter();
   const { t } = useI18n();
-  const { askConfirmation, confirmationDialog } = useConfirmAction();
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const { requestLogout, isLoggingOut, confirmationDialog } = useLogout();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const links = [
@@ -50,41 +51,6 @@ export function SiteHeader() {
   }, [pathname]);
 
   /**
-   * Propósito: Cierra sesión contra el BFF y refresca el árbol RSC.
-   */
-  async function handleLogout() {
-    setIsLoggingOut(true);
-    try {
-      await fetch("/api/auth/logout", { method: "POST" });
-      router.push("/");
-      router.refresh();
-    } finally {
-      setIsLoggingOut(false);
-    }
-    /**
-     * Output:
-     * Side effects — Invalida cookie y recarga navegación
-     */
-  }
-
-  /**
-   * Propósito: Pide confirmación antes de cerrar la sesión.
-   */
-  function requestLogout() {
-    askConfirmation({
-      title: t("nav.logoutTitle"),
-      description: t("nav.logoutDescription"),
-      confirmLabel: t("nav.logoutConfirm"),
-      tone: "danger",
-      run: handleLogout,
-    });
-    /**
-     * Output:
-     * Side effects — Abre el modal; la sesión sigue abierta hasta aceptar
-     */
-  }
-
-  /**
    * Propósito: Clases de un enlace de navegación según si su ruta está activa.
    */
   function navLinkClassName(href: string): string {
@@ -112,7 +78,7 @@ export function SiteHeader() {
    */
   return (
     <header
-      className={`sticky top-0 z-40 transition-colors duration-300 ${
+      className={`sticky top-0 z-40 pt-[env(safe-area-inset-top)] transition-colors duration-300 ${
         isScrolled || isMenuOpen
           ? "bg-ink/85 backdrop-blur-xl"
           : "bg-ink/40 backdrop-blur-md"
@@ -120,7 +86,7 @@ export function SiteHeader() {
     >
       {confirmationDialog}
       <div
-        className={`mx-auto flex h-[68px] items-center justify-between gap-6 px-4 sm:px-6 ${
+        className={`mx-auto flex h-14 items-center justify-between gap-6 px-4 sm:px-6 md:h-[68px] ${
           user ? "max-w-none lg:pl-5" : "max-w-7xl"
         }`}
       >
@@ -153,10 +119,21 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-3">
-          <LanguageSwitcher />
-          <span aria-hidden className="hidden h-5 w-px bg-white/10 sm:block" />
+          {user && hasMobileNav ? (
+            <Link
+              href="/perfil"
+              aria-label={t("nav.profile")}
+              className="grid size-9 place-items-center rounded-full bg-lime font-display text-sm font-semibold text-ink md:hidden"
+            >
+              {(user.fullName?.trim() || user.email).charAt(0).toUpperCase()}
+            </Link>
+          ) : null}
+          <div className={cn("flex items-center gap-3", user && hasMobileNav && "hidden md:flex")}>
+            <LanguageSwitcher />
+            <span aria-hidden className="hidden h-5 w-px bg-white/10 sm:block" />
+          </div>
           {user ? (
-            <>
+            <div className={cn("flex items-center gap-3", hasMobileNav && "hidden md:flex")}>
               <Link
                 href="/perfil"
                 className="hidden text-[13px] font-medium text-mist/80 transition-colors hover:text-bone lg:inline"
@@ -171,7 +148,7 @@ export function SiteHeader() {
               >
                 {t("nav.logout")}
               </Button>
-            </>
+            </div>
           ) : (
             <>
               <Link

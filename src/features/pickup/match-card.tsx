@@ -17,7 +17,7 @@ export function PickupMatchCard({ match }: { match: PickupMatch }) {
    * @returns JSX.Element — Card de feed
    */
   return (
-    <article className="rounded-[28px] border border-white/8 bg-pitch p-5">
+    <article className="rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs uppercase tracking-[0.24em] text-lime">

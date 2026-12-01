@@ -3,6 +3,7 @@
 import { useI18n } from "@/core/i18n/provider";
 import { MESSAGES_READ_EVENT } from "@/domain/messaging";
 import type { SideMenuModel } from "@/features/navigation/build-menu";
+import { MobileNav } from "@/features/navigation/mobile-nav";
 import { CompactMenu, MenuSection } from "@/features/navigation/side-menu";
 import {
   SIDEBAR_COLLAPSED_VALUE,
@@ -201,11 +202,18 @@ export function AppShell({
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      {/* En móvil se reserva el alto de la barra inferior para que no tape el contenido. */}
+      <div className="flex min-w-0 flex-1 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
         <CompactMenu label={t("nav.menuLabel")} items={allItems} pathname={pathname} />
         <main className="flex-1">{children}</main>
         {footer}
       </div>
+      <MobileNav
+        sections={sections}
+        workspaceLabel={menu.workspaceLabel}
+        pathname={pathname}
+        unreadMessages={unreadMessages}
+      />
     </div>
   );
 }

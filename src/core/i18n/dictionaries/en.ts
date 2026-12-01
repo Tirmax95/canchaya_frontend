@@ -41,6 +41,9 @@ export const enMessages = {
     unknownVenue: "Venue",
   },
   nav: {
+    home: "Home",
+    closeMenu: "Close menu",
+    mainTabs: "Main navigation",
     matches: "Matches",
     challenges: "Challenges",
     teams: "Teams",

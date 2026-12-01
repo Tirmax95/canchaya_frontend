@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Outfit, Syne } from "next/font/google";
 import { cookies } from "next/headers";
 import { getSession, toClientUser } from "@/core/auth/session";
@@ -29,6 +29,21 @@ const syne = Syne({
 
 export const dynamic = "force-dynamic";
 
+/** Color de la barra del navegador y de la app instalada (fondo `ink`). */
+const THEME_COLOR = "#08110c";
+
+/**
+ * `viewport-fit=cover` deja pintar bajo el notch y la barra de inicio del iPhone; el header y
+ * la barra inferior compensan con `env(safe-area-inset-*)`.
+ */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: THEME_COLOR,
+  colorScheme: "dark",
+};
+
 /**
  * Propósito: Metadata del documento según el idioma de la cookie o Accept-Language.
  */
@@ -44,6 +59,9 @@ export async function generateMetadata(): Promise<Metadata> {
       template: t("meta.titleTemplate"),
     },
     description: t("meta.description"),
+    applicationName: "CanchaYa",
+    // "Añadir a pantalla de inicio" en iOS abre a pantalla completa, como la app.
+    appleWebApp: { capable: true, title: "CanchaYa", statusBarStyle: "black-translucent" },
   };
 }
 
@@ -77,7 +95,7 @@ export default async function RootLayout({
             <SessionProvider user={session ? toClientUser(session) : null}>
               <ClientErrorReporter />
               <div className="flex min-h-screen flex-col">
-                <SiteHeader />
+                <SiteHeader hasMobileNav={menu !== null} />
                 <AppShell
                   menu={menu}
                   initialCollapsed={isSidebarCollapsed}

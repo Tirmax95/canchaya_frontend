@@ -24,7 +24,7 @@ export function PageHeader({
             {kicker}
           </p>
         ) : null}
-        <h1 className="mt-2 font-display text-4xl leading-none text-bone sm:text-5xl">
+        <h1 className="mt-2 font-display text-3xl leading-none text-bone sm:text-5xl">
           {title}
         </h1>
         {description ? (

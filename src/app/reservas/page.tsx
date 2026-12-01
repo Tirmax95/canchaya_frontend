@@ -46,7 +46,7 @@ export default async function ReservationsPage() {
    * @returns JSX.Element — Agenda personal
    */
   return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-6xl space-y-6 sm:space-y-8 px-4 py-6 sm:py-12 sm:px-6">
       <PageHeader
         kicker={t("booking.kicker")}
         title={t("booking.heading")}

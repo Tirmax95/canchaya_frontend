@@ -41,7 +41,7 @@ export async function LegalDocument({
    * @returns JSX.Element — Documento con aviso de borrador, secciones y enlaces relacionados
    */
   return (
-    <article className="mx-auto max-w-3xl space-y-8 px-4 py-12 sm:px-6">
+    <article className="mx-auto max-w-3xl space-y-6 sm:space-y-8 px-4 py-6 sm:py-12 sm:px-6">
       <PageHeader kicker={kicker} title={title} description={intro} />
       {isDraft ? (
         <aside

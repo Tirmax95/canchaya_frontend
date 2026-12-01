@@ -59,7 +59,7 @@ export default async function FieldsPage({
    * @returns JSX.Element — Listado de canchas
    */
   return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-6xl space-y-6 sm:space-y-8 px-4 py-6 sm:py-12 sm:px-6">
       <PageHeader
         kicker={t("catalog.courtsKicker")}
         title={isOwnerCatalog ? t("catalog.courtsTitleOwner") : t("catalog.courtsTitle")}

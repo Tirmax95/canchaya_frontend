@@ -123,7 +123,7 @@ export function EventRegistrationPanel({
    * @returns JSX.Element — Panel de inscripción
    */
   return (
-    <div className="space-y-4 rounded-[28px] border border-white/8 bg-pitch p-5">
+    <div className="space-y-4 rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch p-4 sm:p-5">
       {confirmationDialog}
       <div>
         <p className="text-xs uppercase tracking-[0.2em] text-lime">{t("events.entryFee")}</p>

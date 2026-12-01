@@ -18,7 +18,7 @@ export async function FieldCard({ field }: { field: FieldCatalogItem }) {
   return (
     <Link
       href={`/canchas/${field.id}`}
-      className="group block overflow-hidden rounded-[28px] border border-white/8 bg-pitch transition duration-200 hover:-translate-y-0.5 hover:border-lime/30 hover:shadow-[0_16px_40px_-24px_rgba(214,242,106,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime/60"
+      className="group block overflow-hidden rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch transition duration-200 hover:-translate-y-0.5 hover:border-lime/30 hover:shadow-[0_16px_40px_-24px_rgba(214,242,106,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime/60"
     >
       <SafeImage
         src={field.imageFields}

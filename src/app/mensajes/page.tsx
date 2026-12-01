@@ -43,7 +43,7 @@ export default async function MessagesPage({
    * @returns JSX.Element — Encabezado + bandeja
    */
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:py-10 sm:px-6">
       <PageHeader
         kicker={t("messaging.kicker")}
         title={t("messaging.title")}

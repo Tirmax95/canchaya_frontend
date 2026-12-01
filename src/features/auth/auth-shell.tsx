@@ -24,7 +24,7 @@ export function AuthShell({
         <h1 className="mt-4 font-display text-6xl leading-none text-bone">{title}</h1>
         <p className="mt-4 max-w-md text-mist">{subtitle}</p>
       </div>
-      <div className="rounded-[32px] border border-white/8 bg-pitch p-6 sm:p-8">
+      <div className="rounded-2xl sm:rounded-[32px] border border-white/8 bg-pitch p-6 sm:p-8">
         <h1 className="mb-6 font-display text-4xl text-bone lg:hidden">{title}</h1>
         {children}
       </div>

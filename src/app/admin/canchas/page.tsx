@@ -131,7 +131,7 @@ async function FieldsTableSection({
    * @returns JSX.Element — Tabla de canchas
    */
   return (
-    <div className="overflow-hidden rounded-[28px] border border-white/8">
+    <div className="overflow-hidden rounded-2xl sm:rounded-[28px] border border-white/8">
       <table className="w-full text-left text-sm">
         <thead className="bg-white/4 text-mist">
           <tr>
