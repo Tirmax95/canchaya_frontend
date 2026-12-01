@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { isBrowserExtensionError } from "@/shared/lib/client-errors";
 
 const DEDUPE_WINDOW_MS = 10_000;
 const recentReports = new Map<string, number>();
@@ -20,6 +21,13 @@ export function reportClientError(input: {
     /**
      * Output:
      * Side effects — Nada: no hay mensaje
+     */
+    return;
+  }
+  if (isBrowserExtensionError({ stack: input.stack })) {
+    /**
+     * Output:
+     * Side effects — Nada: el error es de una extensión del navegador, no de CanchaYa
      */
     return;
   }
@@ -64,7 +72,7 @@ export function ClientErrorReporter() {
      * Propósito: Errores de script y de recursos que llegan a window.
      */
     function handleWindowError(event: ErrorEvent) {
-      if (event.filename?.startsWith("chrome-extension:")) {
+      if (isBrowserExtensionError({ filename: event.filename })) {
         /**
          * Output:
          * Side effects — Ignora extensiones del navegador

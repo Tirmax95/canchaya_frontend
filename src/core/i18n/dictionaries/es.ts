@@ -39,6 +39,9 @@ export const esMessages = {
     unknownVenue: "Sede",
   },
   nav: {
+    home: "Inicio",
+    closeMenu: "Cerrar menú",
+    mainTabs: "Navegación principal",
     matches: "Partidos",
     challenges: "Retos",
     teams: "Equipos",
@@ -242,7 +245,7 @@ export const esMessages = {
     loginTitle: "Iniciar sesión",
     loginHeading: "Entra al partido",
     loginSubtitle:
-      "Jugadores globales, dueños aislados por organización. Demo: cubo@canchaya.test, dany@canchaya.test o jugador@canchaya.test / CanchaYa123.",
+      "Reserva canchas, arma partidos y sigue tus retos con tu cuenta de CanchaYa.",
     noticeSession:
       "Tu sesión se cerró (venció, se cerró en otro dispositivo o la cuenta fue bloqueada). Vuelve a entrar.",
     noticePassword: "Tu contraseña se actualizó. Entra con la nueva.",

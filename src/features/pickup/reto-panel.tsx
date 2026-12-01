@@ -102,7 +102,7 @@ export function RetoPanel({
         <p className="text-sm text-mist">{t("pickup.needCaptain")}</p>
       ) : (
         <form
-          className="grid gap-4 rounded-[28px] border border-white/8 bg-pitch p-5"
+          className="grid gap-4 rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch p-4 sm:p-5"
           onSubmit={async (event) => {
             event.preventDefault();
             const form = new FormData(event.currentTarget);
@@ -149,7 +149,7 @@ export function RetoPanel({
         {retos.map((reto) => (
           <article
             key={reto.id}
-            className="rounded-[28px] border border-white/8 bg-pitch p-5"
+            className="rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch p-4 sm:p-5"
           >
             <p className="text-xs uppercase tracking-[0.2em] text-lime">
               {reto.status}

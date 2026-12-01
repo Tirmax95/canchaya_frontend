@@ -365,7 +365,7 @@ export function EstablishmentForm({ establishment }: { establishment?: Establish
       </div>
 
       <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-        <div className="space-y-4 rounded-[28px] border border-white/8 bg-pitch p-5">
+        <div className="space-y-4 rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch p-4 sm:p-5">
           <div>
             <p className="text-sm font-semibold text-bone">
               {t("venue.completeness", { percent: completeness })}
@@ -405,7 +405,7 @@ export function EstablishmentForm({ establishment }: { establishment?: Establish
           </nav>
         </div>
 
-        <div className="space-y-4 rounded-[28px] border border-white/8 bg-pitch p-5">
+        <div className="space-y-4 rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch p-4 sm:p-5">
           <p className="text-sm font-semibold text-bone">{t("venue.sectionVisibility")}</p>
           <label className="flex cursor-pointer items-start gap-3">
             <input
@@ -472,7 +472,7 @@ function FormSection({
    * @returns JSX.Element — Fieldset con estilo de tarjeta
    */
   return (
-    <fieldset id={id} className="scroll-mt-24 space-y-5 rounded-[28px] border border-white/8 bg-pitch p-5 sm:p-6">
+    <fieldset id={id} className="scroll-mt-24 space-y-5 rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch p-5 sm:p-6">
       <legend className="sr-only">{title}</legend>
       <div>
         <h2 className="font-display text-lg text-bone">{title}</h2>

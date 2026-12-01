@@ -52,7 +52,7 @@ export default async function EstablishmentsPage({
    * @returns JSX.Element — Catálogo de sedes
    */
   return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-6xl space-y-6 sm:space-y-8 px-4 py-6 sm:py-12 sm:px-6">
       <PageHeader
         kicker={t("catalog.venuesKicker")}
         title={isOwnerCatalog ? t("catalog.venuesTitleOwner") : t("catalog.venuesTitle")}

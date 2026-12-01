@@ -24,7 +24,9 @@ export type SideMenuIcon =
   | "venues"
   | "bookings"
   | "profile"
-  | "messages";
+  | "messages"
+  | "home"
+  | "menu";
 
 export interface SideMenuItem {
   href: string;
@@ -58,6 +60,8 @@ const MENU_ICON_PATHS: Record<SideMenuIcon, string> = {
   bookings: "M7 3v3m10-3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm3 8 2.5 2.5L16 10",
   profile: "M20 21v-1a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v1M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",
   news: "M5 4h11a1 1 0 0 1 1 1v14a1 1 0 0 0 1 1H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1Zm12 5h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3",
+  home: "M3 11 12 4l9 7M5 9.5V20h5v-6h4v6h5V9.5",
+  menu: "M4 7h16M4 12h16M4 17h16",
   messages: "M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-5 4v-4h-.5A1.5 1.5 0 0 1 4 15.5v-9Z",
 };
 
@@ -134,7 +138,7 @@ export function MenuSection({
 }
 
 /**
- * Propósito: Fila horizontal de chips para pantallas sin sidebar (móvil y tablet).
+ * Propósito: Fila horizontal de chips para tablet (sin sidebar ni barra inferior).
  */
 export function CompactMenu({
   label,
@@ -147,12 +151,12 @@ export function CompactMenu({
 }) {
   /**
    * Output:
-   * @returns JSX.Element — Nav con scroll horizontal, oculta en desktop
+   * @returns JSX.Element — Nav con scroll horizontal solo en tablet (móvil usa la barra inferior)
    */
   return (
     <nav
       aria-label={label}
-      className="flex gap-2 overflow-x-auto border-b border-white/8 px-4 py-3 sm:px-6 lg:hidden"
+      className="hidden gap-2 overflow-x-auto border-b border-white/8 px-6 py-3 md:flex lg:hidden"
     >
       {items.map((item) => (
         <MenuLink
@@ -170,18 +174,19 @@ export function CompactMenu({
  * Propósito: Glifo del ítem del sidebar. Logs usa puntos rellenos + líneas: el path de
  * documento con arcos no se pintaba a 18px con fill none.
  */
-function MenuIcon({ icon }: { icon: SideMenuIcon }) {
+export function MenuIcon({ icon, size = 18 }: { icon: SideMenuIcon; size?: number }) {
   /**
    * Output:
-   * @returns JSX.Element — SVG 18×18 con stroke currentColor
+   * @returns JSX.Element — SVG cuadrado (18px por defecto) con stroke currentColor
    */
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      width={18}
-      height={18}
-      className="size-[18px] min-h-[18px] min-w-[18px] shrink-0"
+      width={size}
+      height={size}
+      style={{ width: size, height: size, minWidth: size, minHeight: size }}
+      className="shrink-0"
       fill="none"
       stroke="currentColor"
       strokeWidth={1.8}

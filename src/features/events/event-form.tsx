@@ -585,7 +585,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
    * @returns JSX.Element — Fieldset con estilo de tarjeta
    */
   return (
-    <fieldset className="space-y-5 rounded-[28px] border border-white/8 bg-pitch p-5 sm:p-6">
+    <fieldset className="space-y-5 rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch p-5 sm:p-6">
       <legend className="sr-only">{title}</legend>
       <h2 className="font-display text-lg text-bone">{title}</h2>
       {children}

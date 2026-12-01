@@ -51,9 +51,9 @@ export default async function PickupMatchPage({
    * @returns JSX.Element — Detalle
    */
   return (
-    <div className="mx-auto max-w-3xl space-y-8 px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-3xl space-y-6 sm:space-y-8 px-4 py-6 sm:py-12 sm:px-6">
       <PageHeader kicker={match.skillLevel} title={match.venueText} />
-      <div className="rounded-[32px] border border-white/8 bg-pitch p-6 space-y-4">
+      <div className="rounded-2xl sm:rounded-[32px] border border-white/8 bg-pitch p-4 sm:p-6 space-y-4">
         <p className="text-mist">{formatDateTime(match.startsAt, intlLocale)}</p>
         <p className="font-display text-4xl tabular-nums text-bone">
           {formatMoney(match.pricePerSlot, intlLocale, t("common.consult"))}

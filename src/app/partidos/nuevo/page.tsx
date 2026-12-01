@@ -27,13 +27,13 @@ export default async function NewPickupMatchPage() {
    * @returns JSX.Element — Formulario
    */
   return (
-    <div className="mx-auto max-w-xl space-y-8 px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-xl space-y-6 sm:space-y-8 px-4 py-6 sm:py-12 sm:px-6">
       <PageHeader
         kicker={t("pickup.newKicker")}
         title={t("pickup.newTitle")}
         description={t("pickup.newDescription")}
       />
-      <div className="rounded-[32px] border border-white/8 bg-pitch p-6">
+      <div className="rounded-2xl sm:rounded-[32px] border border-white/8 bg-pitch p-4 sm:p-6">
         <CreateMatchForm />
       </div>
     </div>

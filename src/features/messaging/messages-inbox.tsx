@@ -171,7 +171,7 @@ export function MessagesInbox({
    * @returns JSX.Element — Lista + hilo (en móvil, uno a la vez)
    */
   return (
-    <div className="grid min-h-[60vh] overflow-hidden rounded-[28px] border border-white/8 bg-pitch md:grid-cols-[320px_minmax(0,1fr)]">
+    <div className="grid min-h-[60vh] overflow-hidden rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch md:grid-cols-[320px_minmax(0,1fr)]">
       <aside
         className={cn(
           "border-white/8 md:border-r",

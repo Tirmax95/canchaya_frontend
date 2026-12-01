@@ -28,7 +28,7 @@ export async function EstablishmentCard({
   return (
     <Link
       href={`/establecimientos/${establishment.establishmentId}`}
-      className="group overflow-hidden rounded-[28px] border border-white/8 bg-pitch transition hover:-translate-y-0.5 hover:border-lime/30"
+      className="group overflow-hidden rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch transition hover:-translate-y-0.5 hover:border-lime/30"
     >
       <SafeImage
         src={establishment.imageEstablishment}

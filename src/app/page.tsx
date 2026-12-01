@@ -61,12 +61,12 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <section className="mx-auto max-w-6xl px-4 py-6 sm:py-16 sm:px-6">
         <div className="grid gap-6 md:grid-cols-3">
           {steps.map(([step, title, copy]) => (
             <article
               key={step}
-              className="rounded-[28px] border border-white/8 bg-pitch p-6"
+              className="rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch p-4 sm:p-6"
             >
               <p className="font-display text-4xl text-lime">{step}</p>
               <h2 className="mt-3 font-display text-2xl text-bone">{title}</h2>

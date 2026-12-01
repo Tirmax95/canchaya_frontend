@@ -41,6 +41,9 @@ export const enMessages = {
     unknownVenue: "Venue",
   },
   nav: {
+    home: "Home",
+    closeMenu: "Close menu",
+    mainTabs: "Main navigation",
     matches: "Matches",
     challenges: "Challenges",
     teams: "Teams",
@@ -241,7 +244,7 @@ export const enMessages = {
     loginTitle: "Log in",
     loginHeading: "Enter the match",
     loginSubtitle:
-      "Global players, owners isolated by organization. Demo: cubo@canchaya.test, dany@canchaya.test or jugador@canchaya.test / CanchaYa123.",
+      "Book courts, set up matches and follow your challenges with your CanchaYa account.",
     noticeSession:
       "Your session ended (it expired, you signed out elsewhere, or the account was blocked). Sign in again.",
     noticePassword: "Your password was updated. Sign in with the new one.",

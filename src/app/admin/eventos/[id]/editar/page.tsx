@@ -37,7 +37,7 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
    * @returns JSX.Element — Formulario de edición
    */
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
+    <div className="mx-auto max-w-4xl space-y-6 sm:space-y-8">
       <PageHeader kicker={t("events.adminEdit")} title={detail.event.name} />
       <EventForm venues={venues} event={detail.event} />
     </div>

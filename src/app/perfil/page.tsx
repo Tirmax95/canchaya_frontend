@@ -40,14 +40,14 @@ export default async function ProfilePage() {
    * @returns JSX.Element — Perfil de juego y cuenta
    */
   return (
-    <div className="mx-auto max-w-xl space-y-8 px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-xl space-y-6 sm:space-y-8 px-4 py-6 sm:py-12 sm:px-6">
       <PageHeader
         kicker={t("profile.kicker")}
         title={t("profile.heading")}
         description={`${session.fullName ?? session.email} · ${phoneLabel}`}
       />
       {xp ? (
-        <section className="rounded-[32px] border border-white/8 bg-pitch p-6">
+        <section className="rounded-2xl sm:rounded-[32px] border border-white/8 bg-pitch p-4 sm:p-6">
           <p className="text-xs uppercase tracking-[0.28em] text-lime">{xp.levelBadge}</p>
           <p className="mt-2 font-display text-6xl tabular-nums text-flare">{xp.xp}</p>
           <p className="text-sm text-mist">{t("profile.xpLevel", { level: xp.level })}</p>
@@ -71,7 +71,7 @@ export default async function ProfilePage() {
         </section>
       ) : null}
       {ledger ? (
-        <section className="rounded-[32px] border border-white/8 bg-pitch p-6">
+        <section className="rounded-2xl sm:rounded-[32px] border border-white/8 bg-pitch p-4 sm:p-6">
           <p className="text-sm text-mist">{t("profile.ledgerBalance")}</p>
           <p className="font-display text-3xl tabular-nums text-bone">
             {formatMoney(ledger.balance, intlLocale, t("common.consult"))}
@@ -79,7 +79,7 @@ export default async function ProfilePage() {
         </section>
       ) : null}
       {inbox ? (
-        <section className="space-y-3 rounded-[32px] border border-white/8 bg-pitch p-6">
+        <section className="space-y-3 rounded-2xl sm:rounded-[32px] border border-white/8 bg-pitch p-4 sm:p-6">
           <p className="text-sm text-mist">
             {t("profile.notificationsUnread", { count: inbox.unreadCount })}
           </p>
@@ -91,12 +91,12 @@ export default async function ProfilePage() {
           ))}
         </section>
       ) : null}
-      <div className="rounded-[32px] border border-white/8 bg-pitch p-6">
+      <div className="rounded-2xl sm:rounded-[32px] border border-white/8 bg-pitch p-4 sm:p-6">
         <ProfileForm user={toClientUser(session)} />
       </div>
       <Link
         href="/seguridad"
-        className="flex items-center justify-between rounded-[32px] border border-white/8 bg-pitch p-6 text-sm hover:border-lime/40"
+        className="flex items-center justify-between rounded-2xl sm:rounded-[32px] border border-white/8 bg-pitch p-4 sm:p-6 text-sm hover:border-lime/40"
       >
         <span>
           <span className="block text-bone">{t("profile.securityTitle")}</span>

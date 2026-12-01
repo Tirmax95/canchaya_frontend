@@ -55,7 +55,7 @@ export function VenueAdminList({ venues }: { venues: EstablishmentCatalogItem[] 
             return (
               <li
                 key={venue.establishmentId}
-                className="flex flex-col overflow-hidden rounded-[24px] border border-white/8 bg-pitch sm:flex-row"
+                className="flex flex-col overflow-hidden rounded-2xl sm:rounded-[24px] border border-white/8 bg-pitch sm:flex-row"
               >
                 <SafeImage
                   src={venue.imageEstablishment}

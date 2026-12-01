@@ -33,9 +33,9 @@ export default async function NewFieldPage({
    * @returns JSX.Element — Formulario de alta
    */
   return (
-    <div className="mx-auto max-w-xl space-y-8">
+    <div className="mx-auto max-w-xl space-y-6 sm:space-y-8">
       <PageHeader kicker={t("admin.courtsKicker")} title={t("admin.newCourt")} />
-      <div className="rounded-[32px] border border-white/8 bg-pitch p-6">
+      <div className="rounded-2xl sm:rounded-[32px] border border-white/8 bg-pitch p-4 sm:p-6">
         <FieldForm
           establishments={establishments}
           ownerId={session.id}

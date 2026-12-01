@@ -37,6 +37,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Servidor autocontenido (.next/standalone): solo lleva las dependencias que usa en
+  // ejecución, sin devDependencies ni TypeScript. Así se despliega el build de CI.
+  output: "standalone",
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
