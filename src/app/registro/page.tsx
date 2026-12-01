@@ -36,7 +36,7 @@ export default async function RegisterPage() {
         <h1 className="mt-4 font-display text-6xl leading-none text-bone">{t("auth.registerHeading")}</h1>
         <p className="mt-4 max-w-md text-mist">{t("auth.registerSubtitle")}</p>
       </div>
-      <div className="rounded-[32px] border border-white/8 bg-pitch p-6 sm:p-8">
+      <div className="rounded-2xl sm:rounded-[32px] border border-white/8 bg-pitch p-6 sm:p-8">
         <RegisterForm />
       </div>
     </div>

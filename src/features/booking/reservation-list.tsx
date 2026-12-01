@@ -66,7 +66,7 @@ export function ReservationList({
         return (
           <article
             key={reservation.reservationId}
-            className="rounded-[24px] border border-white/8 bg-pitch p-5"
+            className="rounded-2xl sm:rounded-[24px] border border-white/8 bg-pitch p-4 sm:p-5"
           >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div>

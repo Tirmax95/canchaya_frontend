@@ -256,3 +256,24 @@ body {
   color: var(--mist);
   font-size: 12px;
 }
+
+/*
+ * Móvil con aspecto de app. Va fuera de las capas de Tailwind para ganarle a `text-sm`:
+ * iOS hace zoom al enfocar campos con letra menor a 16px.
+ */
+@media (max-width: 767px) {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* La hoja "Menú" del móvil se ancla abajo; `<dialog>` modal se centra por defecto. */
+dialog[open].mobile-sheet {
+  margin: auto 0 0;
+}

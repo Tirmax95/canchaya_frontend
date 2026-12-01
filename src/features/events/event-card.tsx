@@ -32,7 +32,7 @@ export function EventCard({
    * @returns JSX.Element — Card navegable
    */
   return (
-    <article className="group flex flex-col overflow-hidden rounded-[28px] border border-white/8 bg-pitch transition hover:border-lime/30">
+    <article className="group flex flex-col overflow-hidden rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch transition hover:border-lime/30">
       <Link href={href} className="relative block">
         <SafeImage
           src={event.coverImage}

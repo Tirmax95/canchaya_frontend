@@ -170,7 +170,7 @@ export function ReservationCheckout({
       {notice ? <Alert tone="info">{notice}</Alert> : null}
       {error ? <Alert>{error}</Alert> : null}
 
-      <article className="rounded-[28px] border border-white/8 bg-pitch p-5">
+      <article className="rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch p-4 sm:p-5">
         <p className="text-xs uppercase tracking-[0.2em] text-lime">{context.establishmentName}</p>
         <div className="mt-1 flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -230,7 +230,7 @@ export function ReservationCheckout({
           )}
 
           {intent?.instructions ? (
-            <div className="rounded-[24px] border border-lime/25 bg-lime/8 p-5">
+            <div className="rounded-2xl sm:rounded-[24px] border border-lime/25 bg-lime/8 p-5">
               <h3 className="font-display text-xl text-bone">{intent.instructions.title}</h3>
               {intent.instructions.destinationValue ? (
                 <p className="mt-3 font-mono text-lg text-lime">

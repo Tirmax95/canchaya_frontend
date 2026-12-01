@@ -138,7 +138,7 @@ export function EventAdminPanel({ detail }: { detail: EventDetail }) {
    */
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4 rounded-[28px] border border-white/8 bg-pitch p-5">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl sm:rounded-[28px] border border-white/8 bg-pitch p-4 sm:p-5">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <EventStatusBadge status={event.status} />
@@ -228,7 +228,7 @@ function LifecycleSection({
   return (
     <div className="space-y-5">
       {confirmationDialog}
-      <div className="space-y-4 rounded-[24px] border border-white/8 bg-pitch p-5">
+      <div className="space-y-4 rounded-2xl sm:rounded-[24px] border border-white/8 bg-pitch p-4 sm:p-5">
         <h2 className="font-display text-lg text-bone">{t("events.lifecycleTitle")}</h2>
         <div className="flex flex-wrap gap-2">
           {event.status === "draft" ? (
@@ -274,7 +274,7 @@ function LifecycleSection({
       </div>
 
       {canCancel ? (
-        <div className="space-y-3 rounded-[24px] border border-danger/20 bg-danger/5 p-5">
+        <div className="space-y-3 rounded-2xl sm:rounded-[24px] border border-danger/20 bg-danger/5 p-5">
           <h3 className="font-semibold text-bone">{t("events.actionCancel")}</h3>
           <p className="text-sm text-mist">{t("events.confirmCancelDescription")}</p>
           <textarea
