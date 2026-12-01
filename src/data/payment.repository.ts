@@ -218,7 +218,7 @@ function sanitizeCheckoutContext(payload: ReservationPaymentContext): Reservatio
  * sí se crearon.
  */
 const PORTAL_CONFIG_TIMEOUT_MS = 20_000;
-const PORTAL_PAY_TIMEOUT_MS = 30_000;
+const PORTAL_PAY_TIMEOUT_MS = 45_000;
 const PORTAL_STATUS_TIMEOUT_MS = 12_000;
 
 /** Datos del pagador que viajan al backend. La tarjeta solo como token de Wompi. */
