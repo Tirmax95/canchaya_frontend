@@ -11,7 +11,9 @@ función, actualiza esta lista.
    implementos, primeros auxilios, acceso para movilidad reducida, tienda y zona de asados.
 2. **Reserva en línea.** Eliges día y hora libre, sin llamadas.
 3. **Paga desde la app.** Pago en línea con Wompi en las sedes que lo activan.
-4. **Partidos abiertos.** Creas un partido o te unes a uno al que le falte gente.
+4. **Partidos con cupos.** Creas un partido con fecha, lugar, número de cupos, precio por cupo
+   y nivel. Cada jugador aparta su cupo (se guarda 10 minutos mientras paga) y todos ven
+   cuántos quedan libres. También puedes unirte a uno al que le falte gente.
 5. **Equipos y retos.** Armas tu equipo y retas a otros equipos.
 6. **Torneos y ligas.** Inscripción con lista de espera, pago de la inscripción, tablas,
    llaves y resultados.

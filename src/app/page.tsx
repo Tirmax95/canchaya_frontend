@@ -4,6 +4,7 @@ import type { MessageKey } from "@/core/i18n/messages";
 import { FeaturedEstablishments } from "@/features/catalog/featured-establishments";
 import { AmenityIcon } from "@/features/catalog/venue-icons";
 import { LandingIcon, type LandingIconName } from "@/features/landing/landing-icon";
+import { MatchStory } from "@/features/landing/match-story";
 import { ButtonLink } from "@/shared/ui/button";
 import { Spinner } from "@/shared/ui/spinner";
 import Link from "next/link";
@@ -180,6 +181,9 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* Partidos con cupos: scrollytelling horizontal */}
+      <MatchStory />
 
       {/* Cómo funciona */}
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24" aria-labelledby="landing-steps">

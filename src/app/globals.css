@@ -314,6 +314,181 @@ body {
   }
 }
 
+/*
+ * Scrollytelling "partidos con cupos" (src/features/landing/match-story.tsx).
+ * Base: carrusel horizontal con scroll-snap (móvil, navegadores sin soporte, reduced motion).
+ * Escritorio con scroll-driven animations: la sección se fija bajo el header y el scroll
+ * vertical desplaza los capítulos en horizontal, con parallax multidireccional en los números,
+ * barra de progreso y la tarjeta llenando sus cupos.
+ */
+@property --story-filled {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 10;
+}
+
+.story-window {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: 28px;
+}
+
+.story-window::-webkit-scrollbar {
+  display: none;
+}
+
+.story-window:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 4px;
+}
+
+.story-track {
+  gap: 1rem;
+}
+
+.story-panel {
+  flex: 0 0 85%;
+  scroll-snap-align: start;
+  min-height: 22rem;
+}
+
+.story-count::before {
+  content: "10";
+}
+
+/* Mesetas: cada capítulo se queda quieto un tramo antes de pasar al siguiente. */
+@keyframes story-slide {
+  0%,
+  14% {
+    transform: none;
+  }
+  28%,
+  44% {
+    transform: translateX(-25%);
+  }
+  58%,
+  72% {
+    transform: translateX(-50%);
+  }
+  86%,
+  100% {
+    transform: translateX(-75%);
+  }
+}
+
+@keyframes story-parallax {
+  from {
+    transform: translate(35%, 30px);
+  }
+  to {
+    transform: translate(-35%, -30px);
+  }
+}
+
+@keyframes story-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes story-dot {
+  from {
+    opacity: 0.15;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes story-fill {
+  from {
+    --story-filled: 0;
+  }
+  to {
+    --story-filled: 10;
+  }
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .story {
+      height: 400vh;
+      view-timeline: --story block;
+    }
+
+    .story-pin {
+      position: sticky;
+      top: 68px;
+      height: calc(100dvh - 68px);
+      padding-block: 2rem;
+      align-content: center;
+    }
+
+    /* `clip` (no `hidden`): el foco no puede desplazarla por código y desincronizar la animación. */
+    .story-window {
+      overflow: clip;
+      scroll-snap-type: none;
+    }
+
+    .story-track {
+      gap: 0;
+      width: 400%;
+      animation: story-slide linear both;
+      animation-timeline: --story;
+      animation-range: contain 8% contain 92%;
+    }
+
+    .story-panel {
+      flex: 0 0 25%;
+      padding-inline: 1rem;
+      min-height: 26rem;
+    }
+
+    .story-num {
+      animation: story-parallax linear both;
+      animation-timeline: --story;
+      animation-range: contain 0% contain 100%;
+    }
+
+    .story-progress {
+      animation: story-progress linear both;
+      animation-timeline: --story;
+      animation-range: contain 8% contain 92%;
+    }
+
+    .story-dot {
+      animation: story-dot linear both;
+      animation-timeline: --story;
+      animation-range: contain calc(30% + var(--n, 0) * 4.5%) contain calc(33% + var(--n, 0) * 4.5%);
+    }
+
+    .story-count {
+      animation: story-fill linear both;
+      animation-timeline: --story;
+      animation-range: contain 30% contain 78%;
+    }
+
+    .story-count::before {
+      counter-reset: story-filled var(--story-filled);
+      content: counter(story-filled);
+    }
+
+    .story-hint {
+      display: block;
+    }
+
+    .story-swipe-hint {
+      display: none;
+    }
+  }
+}
+
 ::selection {
   background: var(--lime);
   color: var(--ink);
