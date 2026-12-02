@@ -3,18 +3,25 @@ import type { NextConfig } from "next";
 const isDevelopment = process.env.NODE_ENV === "development";
 
 /**
- * Política de contenido. Sin scripts de terceros: solo los del propio origen (Next inyecta
- * scripts inline de hidratación, por eso `'unsafe-inline'`; en desarrollo además `eval`).
- * Las imágenes de sedes y canchas son URLs arbitrarias de los dueños, de ahí `https:`.
+ * Web Analytics de Cloudflare: el proxy inyecta su beacon en cada página y este lo reporta a
+ * cloudflareinsights.com. Es el único script de terceros permitido.
+ */
+const CLOUDFLARE_INSIGHTS_SCRIPT = "https://static.cloudflareinsights.com";
+const CLOUDFLARE_INSIGHTS_REPORT = "https://cloudflareinsights.com";
+
+/**
+ * Política de contenido. Scripts del propio origen (Next inyecta scripts inline de
+ * hidratación, por eso `'unsafe-inline'`; en desarrollo además `eval`) y el beacon de
+ * Cloudflare. Las imágenes de sedes y canchas son URLs arbitrarias de los dueños, de ahí `https:`.
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' ${CLOUDFLARE_INSIGHTS_SCRIPT}${isDevelopment ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   // El portal de pagos tokeniza la tarjeta directo con Wompi: el número nunca pasa por CanchaYa.
-  `connect-src 'self' https://sandbox.wompi.co https://production.wompi.co${isDevelopment ? " ws: wss:" : ""}`,
+  `connect-src 'self' https://sandbox.wompi.co https://production.wompi.co ${CLOUDFLARE_INSIGHTS_REPORT}${isDevelopment ? " ws: wss:" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
