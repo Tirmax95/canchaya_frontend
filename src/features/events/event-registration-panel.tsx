@@ -157,6 +157,13 @@ export function EventRegistrationPanel({
                   <p className="text-xs leading-5 text-mist">{t("events.payAtVenue")}</p>
                 )
               ) : null}
+              <ButtonLink
+                href={`/eventos/${event.eventId}/inscripcion/${registration.registrationId}/plantel`}
+                variant="secondary"
+                className="w-full"
+              >
+                {t("sheets.rosterFill")}
+              </ButtonLink>
               <OpenConversationButton
                 subjectType="event_registration"
                 subjectId={registration.registrationId}

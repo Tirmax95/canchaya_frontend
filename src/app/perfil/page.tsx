@@ -6,6 +6,7 @@ import {
   getMyNotifications,
 } from "@/data/pickup.repository";
 import { ProfileForm } from "@/features/profile/profile-form";
+import { RolesSection } from "@/features/profile/roles-section";
 import { formatMoney } from "@/shared/lib/money";
 import { PageHeader } from "@/shared/ui/page-header";
 import type { Metadata } from "next";
@@ -46,6 +47,7 @@ export default async function ProfilePage() {
         title={t("profile.heading")}
         description={`${session.fullName ?? session.email} · ${phoneLabel}`}
       />
+      {session.isReadOnly ? null : <RolesSection roles={session.roles} />}
       {xp ? (
         <section className="rounded-2xl sm:rounded-[32px] border border-white/8 bg-pitch p-4 sm:p-6">
           <p className="text-xs uppercase tracking-[0.28em] text-lime">{xp.levelBadge}</p>

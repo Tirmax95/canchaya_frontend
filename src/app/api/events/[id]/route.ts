@@ -1,4 +1,4 @@
-import { requireStaff } from "@/core/auth/guards";
+import { requireEventManager } from "@/core/auth/guards";
 import { handleRoute, parsePositiveIntParam, readJsonBody } from "@/core/http/route";
 import { runEventAction, updateEvent } from "@/data/event.repository";
 import { eventActionSchema, eventInputSchema, parseSchema } from "@/domain/schemas";
@@ -8,7 +8,7 @@ import { eventActionSchema, eventInputSchema, parseSchema } from "@/domain/schem
  */
 export async function PUT(request: Request, context: { params: Promise<{ id: string }> }) {
   return handleRoute(async () => {
-    await requireStaff();
+    await requireEventManager();
     const eventId = parsePositiveIntParam((await context.params).id, "evento");
     const input = parseSchema(eventInputSchema, await readJsonBody(request));
     await updateEvent(eventId, input);
@@ -21,7 +21,7 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
  */
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   return handleRoute(async () => {
-    await requireStaff();
+    await requireEventManager();
     const eventId = parsePositiveIntParam((await context.params).id, "evento");
     const input = parseSchema(eventActionSchema, await readJsonBody(request));
     await runEventAction(eventId, input);

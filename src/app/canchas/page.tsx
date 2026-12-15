@@ -1,6 +1,4 @@
 import { getVisibleFieldCatalog } from "@/application/catalog";
-import { shouldSeeOnlyOwnedVenues } from "@/core/auth/roles";
-import { getSession } from "@/core/auth/session";
 import { getTranslator } from "@/core/i18n/get-locale";
 import type { FieldCatalogItem } from "@/domain/field";
 import { CatalogSearch } from "@/features/catalog/catalog-search";
@@ -31,12 +29,10 @@ export default async function FieldsPage({
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
-  const [{ t }, { q }, session] = await Promise.all([
+  const [{ t }, { q }] = await Promise.all([
     getTranslator(),
     searchParams,
-    getSession(),
   ]);
-  const isOwnerCatalog = shouldSeeOnlyOwnedVenues(session);
   let error: string | null = null;
   let fields: FieldCatalogItem[] = [];
 
@@ -62,10 +58,8 @@ export default async function FieldsPage({
     <div className="mx-auto max-w-6xl space-y-6 sm:space-y-8 px-4 py-6 sm:py-12 sm:px-6">
       <PageHeader
         kicker={t("catalog.courtsKicker")}
-        title={isOwnerCatalog ? t("catalog.courtsTitleOwner") : t("catalog.courtsTitle")}
-        description={
-          isOwnerCatalog ? t("catalog.courtsDescriptionOwner") : t("catalog.courtsDescription")
-        }
+        title={t("catalog.courtsTitle")}
+        description={t("catalog.courtsDescription")}
       />
       <Suspense>
         <CatalogSearch placeholder={t("catalog.courtsSearch")} />

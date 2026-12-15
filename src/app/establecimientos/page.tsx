@@ -1,6 +1,4 @@
 import { getVisibleEstablishmentCatalog } from "@/application/catalog";
-import { shouldSeeOnlyOwnedVenues } from "@/core/auth/roles";
-import { getSession } from "@/core/auth/session";
 import { getTranslator } from "@/core/i18n/get-locale";
 import { hasLocation, type EstablishmentCatalogItem } from "@/domain/establishment";
 import { CatalogSearch } from "@/features/catalog/catalog-search";
@@ -19,12 +17,10 @@ export default async function EstablishmentsPage({
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
-  const [{ t }, { q }, session] = await Promise.all([
+  const [{ t }, { q }] = await Promise.all([
     getTranslator(),
     searchParams,
-    getSession(),
   ]);
-  const isOwnerCatalog = shouldSeeOnlyOwnedVenues(session);
   let error: string | null = null;
   let establishments: EstablishmentCatalogItem[] = [];
 
@@ -55,10 +51,8 @@ export default async function EstablishmentsPage({
     <div className="mx-auto max-w-6xl space-y-6 sm:space-y-8 px-4 py-6 sm:py-12 sm:px-6">
       <PageHeader
         kicker={t("catalog.venuesKicker")}
-        title={isOwnerCatalog ? t("catalog.venuesTitleOwner") : t("catalog.venuesTitle")}
-        description={
-          isOwnerCatalog ? t("catalog.venuesDescriptionOwner") : t("catalog.venuesDescription")
-        }
+        title={t("catalog.venuesTitle")}
+        description={t("catalog.venuesDescription")}
       />
       <Suspense>
         <CatalogSearch placeholder={t("catalog.venuesSearch")} />

@@ -1,5 +1,4 @@
 import {
-  assertViewerCanSeeEstablishment,
   filterFieldsByEstablishment,
   getVisibleFieldCatalog,
 } from "@/application/catalog";
@@ -340,7 +339,6 @@ async function loadVenue(establishmentId: number) {
     getTranslator(),
     getEstablishmentById(establishmentId),
     getVisibleFieldCatalog(),
-    assertViewerCanSeeEstablishment(establishmentId),
   ]);
   /**
    * Output:

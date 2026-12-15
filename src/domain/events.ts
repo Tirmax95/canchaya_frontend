@@ -67,6 +67,10 @@ export interface EventSettings {
   qualifiersPerGroup: number;
   thirdPlaceMatch: boolean;
   matchDurationMinutes: number;
+  /** Amarillas acumuladas que suspenden una fecha (0 = no se acumulan). */
+  yellowsForSuspension: number;
+  /** Fechas de suspensión por roja (0 = ninguna). */
+  redSuspensionMatches: number;
 }
 
 export const DEFAULT_EVENT_SETTINGS: EventSettings = {
@@ -78,6 +82,8 @@ export const DEFAULT_EVENT_SETTINGS: EventSettings = {
   qualifiersPerGroup: 2,
   thirdPlaceMatch: false,
   matchDurationMinutes: 60,
+  yellowsForSuspension: 3,
+  redSuspensionMatches: 1,
 };
 
 export const EVENT_LIMITS = {
@@ -123,6 +129,10 @@ export interface EventSummary {
   seatsTaken: number;
   confirmedTeams: number;
   waitlistedTeams: number;
+  /** Solo llegan a quien administra el torneo. `organizerId` null = lo organiza la sede. */
+  organizerId?: number | null;
+  venueApproval?: "pending" | "approved" | "rejected";
+  venueDecisionReason?: string | null;
 }
 
 /**
@@ -173,6 +183,8 @@ export interface EventMatch {
   homeTeamName: string | null;
   awayTeamName: string | null;
   fieldName: string | null;
+  /** Planillero asignado; null para quien no administra. */
+  scorekeeperEmail: string | null;
 }
 
 export interface StandingRow {
@@ -209,8 +221,10 @@ export interface EventDetail {
   matches: EventMatch[];
   standings: StandingsTable[];
   champion: { registrationId: number; teamName: string } | null;
-  viewer: { canManage: boolean; myRegistrations: EventTeamWithPayment[] };
+  viewer: { canManage: boolean; canDecideVenue: boolean; myRegistrations: EventTeamWithPayment[] };
   onlinePaymentsEnabled: boolean;
+  /** Contacto del creador externo, para que la sede decida. */
+  organizer?: { fullName: string; email: string; phone: string };
   fields?: Array<{ fieldId: number; name: string; establishmentName: string }>;
 }
 
@@ -226,6 +240,18 @@ export interface RegistrationCheckoutContext {
   onlinePaymentsEnabled: boolean;
   methods: PublicPaymentMethod[];
   intent: PublicPaymentIntent | null;
+}
+
+/**
+ * Propósito: Panel desde el que esta persona administra el torneo: el suyo como creador o el de
+ * la sede. Quien es dueño y creador a la vez tiene los dos.
+ */
+export function getEventAdminPath(event: Pick<EventSummary, "organizerId">, userId: number | undefined): string {
+  /**
+   * Output:
+   * @returns string — Ruta base del panel
+   */
+  return event.organizerId != null && event.organizerId === userId ? "/mis-torneos" : "/admin/eventos";
 }
 
 /**

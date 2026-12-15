@@ -49,7 +49,7 @@ export default async function AdminEventPage({ params }: { params: Promise<{ id:
         ← {t("events.adminBack")}
       </Link>
       <PageHeader kicker={t("events.kicker")} title={detail.event.name} />
-      <EventAdminPanel detail={detail} />
+      <EventAdminPanel detail={detail} basePath="/admin/eventos" />
     </div>
   );
 }

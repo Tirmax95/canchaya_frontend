@@ -1,4 +1,4 @@
-import { requireStaff } from "@/core/auth/guards";
+import { requireEventManager } from "@/core/auth/guards";
 import { handleRoute, readJsonBody } from "@/core/http/route";
 import { createEvent } from "@/data/event.repository";
 import { createEventSchema, parseSchema } from "@/domain/schemas";
@@ -9,7 +9,7 @@ import { createEventSchema, parseSchema } from "@/domain/schemas";
  */
 export async function POST(request: Request) {
   return handleRoute(async () => {
-    await requireStaff();
+    await requireEventManager();
     const input = parseSchema(createEventSchema, await readJsonBody(request));
     return { event: await createEvent(input) };
   }, "No se pudo crear el evento");

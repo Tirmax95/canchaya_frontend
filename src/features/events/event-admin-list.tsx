@@ -11,7 +11,7 @@ import { useState } from "react";
 /**
  * Propósito: Tarjetas de eventos del organizador con filtro por estado.
  */
-export function EventAdminList({ events }: { events: EventSummary[] }) {
+export function EventAdminList({ events, basePath }: { events: EventSummary[]; basePath: string }) {
   const { t } = useI18n();
   const [status, setStatus] = useState<EventStatus | "all">("all");
   const counts = new Map<EventStatus, number>();
@@ -47,11 +47,18 @@ export function EventAdminList({ events }: { events: EventSummary[] }) {
           <EventCard
             key={event.eventId}
             event={event}
-            href={`/admin/eventos/${event.eventId}`}
+            href={`${basePath}/${event.eventId}`}
             footer={
-              <Link href={`/admin/eventos/${event.eventId}`} className="text-sm font-semibold text-lime hover:underline">
-                {t("events.adminManage")}
-              </Link>
+              <span className="flex flex-wrap items-center justify-between gap-2">
+                <Link href={`${basePath}/${event.eventId}`} className="text-sm font-semibold text-lime hover:underline">
+                  {t("events.adminManage")}
+                </Link>
+                {event.organizerId != null && event.status === "draft" && event.venueApproval !== "approved" ? (
+                  <span className="rounded-full bg-clay/15 px-2 py-1 text-xs text-clay">
+                    {t(event.venueApproval === "rejected" ? "roles.badgeRejected" : "roles.badgePending")}
+                  </span>
+                ) : null}
+              </span>
             }
           />
         ))}

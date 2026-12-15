@@ -37,6 +37,17 @@ test("el staff empieza por su agenda y su Inicio es el dashboard", () => {
   assert.equal(resolveMobileHomeHref(staff), "/admin");
 });
 
+test("quien administra y juega no gasta dos pestañas en la misma sección", () => {
+  const ownerWhoPlays = [
+    ...["/admin", "/admin/reservas", "/admin/eventos", "/admin/establecimientos"].map((href) => ({ href })),
+    ...PLAYER_ITEMS,
+  ];
+  assert.deepEqual(
+    pickMobileSectionTabs(ownerWhoPlays).map((item) => item.href),
+    ["/admin/reservas", "/admin/eventos", "/mensajes", "/partidos"],
+  );
+});
+
 test("no repite rutas ni pasa del máximo", () => {
   const items = [{ href: "/eventos" }, { href: "/eventos" }, { href: "/reservas" }];
   assert.deepEqual(pickMobileSectionTabs(items, 1), [{ href: "/eventos" }]);

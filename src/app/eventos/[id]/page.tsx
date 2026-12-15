@@ -2,13 +2,15 @@ import { getSession } from "@/core/auth/session";
 import { getTranslator } from "@/core/i18n/get-locale";
 import { EVENT_FORMAT_KEYS, EVENT_SPORT_KEYS } from "@/core/i18n/label-keys";
 import { getEventDetail } from "@/data/event.repository";
+import { getEventPlayerStats } from "@/data/match-sheet.repository";
 import { listMyTeams } from "@/data/pickup.repository";
-import { formatHasBracket, formatHasMatches, type EventDetail } from "@/domain/events";
+import { formatHasBracket, formatHasMatches, getEventAdminPath, type EventDetail } from "@/domain/events";
 import type { PickupTeam } from "@/domain/pickup";
 import { BracketView, FixtureView, StandingsView } from "@/features/events/competition-views";
 import { EventStatusBadge, RegistrationStatusBadge } from "@/features/events/event-badges";
 import { formatEventDates, formatEventDateTime } from "@/features/events/event-format";
 import { EventRegistrationPanel, EventTabs } from "@/features/events/event-registration-panel";
+import { DisciplineView, ScorersView } from "@/features/events/player-stats-views";
 import { VenueMap } from "@/features/maps/venue-map";
 import { isSafeImageSrc } from "@/shared/lib/url";
 import { Alert } from "@/shared/ui/alert";
@@ -71,6 +73,10 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
     captainTeams = (await listMyTeams().catch(() => [])).filter((team) => team.captainId === session.id);
   }
   const { event } = detail;
+  const playerStats =
+    formatHasMatches(event.format) && event.fixtureGeneratedAt
+      ? await getEventPlayerStats(eventId).catch(() => [])
+      : [];
   const confirmedTeams = detail.teams.filter((team) => team.status === "confirmed");
   const location = detail.venue ? [detail.venue.address, detail.venue.city].filter(Boolean).join(", ") : "";
 
@@ -195,6 +201,12 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
     ...(formatHasBracket(event.format)
       ? [{ id: "bracket", label: t("events.tabBracket"), content: <BracketView detail={detail} /> }]
       : []),
+    ...(playerStats.length > 0
+      ? [
+          { id: "scorers", label: t("sheets.tabScorers"), content: <ScorersView players={playerStats} /> },
+          { id: "discipline", label: t("sheets.tabDiscipline"), content: <DisciplineView players={playerStats} /> },
+        ]
+      : []),
   ];
 
   /**
@@ -231,7 +243,7 @@ export default async function EventDetailPage({ params }: { params: Promise<{ id
           </p>
           {detail.viewer.canManage ? (
             <Link
-              href={`/admin/eventos/${event.eventId}`}
+              href={`${getEventAdminPath(event, session?.id)}/${event.eventId}`}
               className="inline-flex rounded-full bg-lime px-4 py-2 text-sm font-semibold text-ink transition hover:bg-flare"
             >
               {t("events.adminManage")}

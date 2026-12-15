@@ -1,24 +1,17 @@
-import { shouldSeeOnlyOwnedVenues } from "@/core/auth/roles";
 import { requireStaff } from "@/core/auth/guards";
-import { getSession } from "@/core/auth/session";
 import { handleRoute, readJsonBody } from "@/core/http/route";
 import {
   createEstablishment,
   listEstablishments,
-  listManagedEstablishments,
 } from "@/data/establishment.repository";
 import { establishmentSchema, parseSchema } from "@/domain/schemas";
 
 /**
- * Propósito: Lista sedes visibles. Dueño solo las suyas; el resto el marketplace.
+ * Propósito: Lista sedes públicas.
  */
 export async function GET() {
   return handleRoute(async () => {
-    const session = await getSession();
-    const establishments = shouldSeeOnlyOwnedVenues(session)
-      ? await listManagedEstablishments()
-      : await listEstablishments();
-    return { establishments };
+    return { establishments: await listEstablishments() };
   }, "No se pudieron cargar las sedes");
 }
 

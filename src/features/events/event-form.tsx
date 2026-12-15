@@ -99,10 +99,14 @@ function toFormValues(event: EventSummary | undefined, venues: Array<{ establish
 export function EventForm({
   venues,
   event,
+  basePath,
 }: {
   venues: Array<{ establishmentId: number; name: string }>;
   event?: EventSummary;
+  /** Panel al que vuelve: el de la sede o el del creador. */
+  basePath: string;
 }) {
+  const isExternal = basePath === "/mis-torneos";
   const { t } = useI18n();
   const router = useRouter();
   const [values, setValues] = useState<FormValues>(() => toFormValues(event, venues));
@@ -232,6 +236,8 @@ export function EventForm({
         qualifiers_per_group: values.settings.qualifiersPerGroup,
         third_place_match: values.settings.thirdPlaceMatch,
         match_duration_minutes: values.settings.matchDurationMinutes,
+        yellows_for_suspension: values.settings.yellowsForSuspension,
+        red_suspension_matches: values.settings.redSuspensionMatches,
       },
     };
     setIsSubmitting(true);
@@ -252,7 +258,7 @@ export function EventForm({
         return;
       }
       const eventId = event?.eventId ?? payload.event?.eventId;
-      router.push(eventId ? `/admin/eventos/${eventId}` : "/admin/eventos");
+      router.push(eventId ? `${basePath}/${eventId}` : basePath);
       router.refresh();
     } catch {
       setError(t("events.formSaveFailed"));
@@ -260,6 +266,9 @@ export function EventForm({
     }
   }
 
+  if (venues.length === 0 && isExternal) {
+    return <Alert tone="info">{t("roles.noVenues")}</Alert>;
+  }
   if (venues.length === 0) {
     /**
      * Output:
@@ -302,6 +311,7 @@ export function EventForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {error ? <Alert>{error}</Alert> : null}
+      {isExternal && (!event || event.status === "draft") ? <Alert tone="info">{t("roles.formApprovalHint")}</Alert> : null}
       {isLocked ? <Alert tone="info">{t("events.formLockedHint")}</Alert> : null}
 
       <Section title={t("events.formSectionBasics")}>
@@ -418,7 +428,7 @@ export function EventForm({
           ) : null}
         </div>
         {values.format !== "open" ? (
-          <div className="sm:w-1/2">
+          <div className="grid gap-4 sm:grid-cols-3">
             {numberInput(
               t("events.formMatchDuration"),
               values.settings.matchDurationMinutes,
@@ -426,6 +436,8 @@ export function EventForm({
               EVENT_LIMITS.minMatchMinutes,
               EVENT_LIMITS.maxMatchMinutes,
             )}
+            {numberInput(t("sheets.formYellows"), values.settings.yellowsForSuspension, (value) => setSetting("yellowsForSuspension", value), 0, 10)}
+            {numberInput(t("sheets.formRed"), values.settings.redSuspensionMatches, (value) => setSetting("redSuspensionMatches", value), 0, 10)}
           </div>
         ) : null}
       </Section>
@@ -566,7 +578,7 @@ export function EventForm({
           {event ? t("events.formSave") : t("events.formCreate")}
         </Button>
         <Link
-          href={event ? `/admin/eventos/${event.eventId}` : "/admin/eventos"}
+          href={event ? `${basePath}/${event.eventId}` : basePath}
           className="rounded-full px-4 py-2 text-sm text-mist transition hover:bg-white/5 hover:text-bone"
         >
           {t("venue.cancel")}

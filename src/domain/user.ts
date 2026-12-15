@@ -3,6 +3,7 @@ export const USER_ROLES = [
   "client",
   "establishment_owner",
   "manager",
+  "tournament_organizer",
 ] as const;
 
 export type UserRole = (typeof USER_ROLES)[number];

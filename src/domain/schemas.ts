@@ -14,6 +14,7 @@ import {
 } from "@/domain/establishment";
 import { TENANT_MODULES } from "@/domain/tenant-modules";
 import { EVENT_FORMATS, EVENT_LIMITS, EVENT_SPORTS, isUploadedCoverPath } from "@/domain/events";
+import { SHEET_INCIDENT_TYPES, SHEET_LIMITS } from "@/domain/match-sheet";
 import { CONVERSATION_SUBJECT_TYPES, MAX_MESSAGE_LENGTH } from "@/domain/messaging";
 import { MAX_NEWS_BODY_LENGTH, MAX_NEWS_TITLE_LENGTH } from "@/domain/news";
 import { MAX_COMMISSION_BPS, MAX_MONTHLY_FEE, STATUS_REASON_MAX_LENGTH } from "@/domain/platform";
@@ -510,6 +511,8 @@ const eventSettingsSchema = z
       .int()
       .min(EVENT_LIMITS.minMatchMinutes)
       .max(EVENT_LIMITS.maxMatchMinutes),
+    yellows_for_suspension: z.number().int().min(0).max(10),
+    red_suspension_matches: z.number().int().min(0).max(10),
   })
   .partial();
 
@@ -563,6 +566,8 @@ export const eventActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("cancel"), reason: statusReasonSchema }),
   z.object({ action: z.literal("regenerate_fixture"), randomize: z.boolean().optional() }),
   z.object({ action: z.literal("generate_knockout") }),
+  z.object({ action: z.literal("approve_venue") }),
+  z.object({ action: z.literal("reject_venue"), reason: statusReasonSchema }),
 ]);
 export type EventActionInput = z.infer<typeof eventActionSchema>;
 
@@ -609,6 +614,64 @@ export const matchUpdateSchema = z.discriminatedUnion("kind", [
   }),
 ]);
 export type MatchUpdateInput = z.infer<typeof matchUpdateSchema>;
+
+const playerIdSchema = z.number().int().positive();
+
+export const saveRosterSchema = z.object({
+  players: z
+    .array(
+      z.object({
+        player_id: playerIdSchema.optional(),
+        user_id: playerIdSchema.nullable().optional(),
+        full_name: z.string().trim().min(3, "Escribe el nombre completo de cada jugador").max(100),
+        document: z
+          .string()
+          .trim()
+          .regex(/^[A-Za-z0-9][A-Za-z0-9 .-]{2,27}[A-Za-z0-9]$/, "Revisa el documento de cada jugador"),
+        jersey_number: z
+          .number({ message: "Escribe el número de camiseta" })
+          .int()
+          .min(0)
+          .max(SHEET_LIMITS.maxJersey, "El número de camiseta es demasiado alto"),
+      }),
+    )
+    .max(EVENT_LIMITS.maxPlayersPerTeam, "Hay demasiados jugadores"),
+});
+export type SaveRosterInput = z.infer<typeof saveRosterSchema>;
+
+export const assignScorekeeperSchema = z.object({
+  email: z.string().trim().email("Escribe un correo válido").max(255).nullable(),
+});
+
+export const saveSheetSchema = z.object({
+  version: z.number().int().min(0),
+  lineup: z
+    .array(z.object({ player_id: playerIdSchema, is_starter: z.boolean() }))
+    .max(EVENT_LIMITS.maxPlayersPerTeam * 2),
+  incidents: z
+    .array(
+      z.object({
+        type: z.enum(SHEET_INCIDENT_TYPES),
+        player_id: playerIdSchema,
+        minute: z.number().int().min(0).max(SHEET_LIMITS.maxMinute),
+        player_in_id: playerIdSchema.nullable().optional(),
+      }),
+    )
+    .max(SHEET_LIMITS.maxIncidents),
+  close: z.boolean(),
+  home_penalties: scoreSchema.nullable().optional(),
+  away_penalties: scoreSchema.nullable().optional(),
+});
+export type SaveSheetInput = z.infer<typeof saveSheetSchema>;
+
+export const activateRoleSchema = z.discriminatedUnion("role", [
+  z.object({ role: z.literal("tournament_organizer") }),
+  z.object({
+    role: z.literal("establishment_owner"),
+    organization_name: z.string().trim().min(2, "Escribe el nombre de tu sede").max(80),
+  }),
+]);
+export type ActivateRoleInput = z.infer<typeof activateRoleSchema>;
 
 export const registrationActionSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("withdraw") }),

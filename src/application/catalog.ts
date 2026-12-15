@@ -1,6 +1,5 @@
-import { shouldSeeOnlyOwnedVenues } from "@/core/auth/roles";
+import { isAdmin, isStaff } from "@/core/auth/roles";
 import { getSession } from "@/core/auth/session";
-import { AppError } from "@/core/errors/app-error";
 import {
   listEstablishments,
   listManagedEstablishments,
@@ -134,92 +133,50 @@ export async function getManagedFieldCatalog(): Promise<FieldCatalogItem[]> {
 }
 
 /**
- * Propósito: Catálogo de sedes visible para el usuario actual.
- * Dueño/manager solo ve su organización; jugador, admin o anónimo ven el marketplace.
+ * Propósito: Lo público más lo propio, sin repetir. Un dueño también juega: ve todas las sedes y,
+ * además, las suyas aunque aún no estén publicadas.
  */
-export async function getVisibleEstablishmentCatalog(): Promise<
-  EstablishmentCatalogItem[]
-> {
+async function withOwnItems<T>(
+  loadPublic: () => Promise<T[]>,
+  loadManaged: () => Promise<T[]>,
+  getId: (item: T) => number,
+): Promise<T[]> {
   const session = await getSession();
-  if (shouldSeeOnlyOwnedVenues(session)) {
-    /**
-     * Output:
-     * @returns EstablishmentCatalogItem[] — Sedes del tenant autenticado
-     */
-    return getManagedEstablishmentCatalog();
-  }
+  const [publicItems, ownItems] = await Promise.all([
+    loadPublic(),
+    session && isStaff(session) && !isAdmin(session) ? loadManaged() : [],
+  ]);
   /**
    * Output:
-   * @returns EstablishmentCatalogItem[] — Marketplace público
+   * @returns T[] — Catálogo visible para el usuario actual
    */
-  return getEstablishmentCatalog();
+  return [...new Map([...ownItems, ...publicItems].map((item) => [getId(item), item])).values()];
 }
 
 /**
- * Propósito: Catálogo de canchas visible para el usuario actual. Misma regla de tenant.
+ * Propósito: Catálogo de sedes visible para el usuario actual.
+ */
+export async function getVisibleEstablishmentCatalog(): Promise<EstablishmentCatalogItem[]> {
+  /**
+   * Output:
+   * @returns EstablishmentCatalogItem[] — Sedes públicas y propias
+   */
+  return withOwnItems(
+    getEstablishmentCatalog,
+    getManagedEstablishmentCatalog,
+    (establishment) => establishment.establishmentId,
+  );
+}
+
+/**
+ * Propósito: Catálogo de canchas visible para el usuario actual.
  */
 export async function getVisibleFieldCatalog(): Promise<FieldCatalogItem[]> {
-  const session = await getSession();
-  if (shouldSeeOnlyOwnedVenues(session)) {
-    /**
-     * Output:
-     * @returns FieldCatalogItem[] — Canchas del tenant autenticado
-     */
-    return getManagedFieldCatalog();
-  }
   /**
    * Output:
-   * @returns FieldCatalogItem[] — Marketplace público
+   * @returns FieldCatalogItem[] — Canchas públicas y propias
    */
-  return getFieldCatalog();
-}
-
-/**
- * Propósito: Impide que un dueño abra por URL una sede de otro tenant.
- */
-export async function assertViewerCanSeeEstablishment(
-  establishmentId: number,
-): Promise<void> {
-  const session = await getSession();
-  if (!shouldSeeOnlyOwnedVenues(session)) {
-    /**
-     * Output:
-     * Side effects — Marketplace público, no restringe
-     */
-    return;
-  }
-  const owned = await listManagedEstablishments();
-  if (
-    !owned.some((establishment) => establishment.establishmentId === establishmentId)
-  ) {
-    /**
-     * Output:
-     * @throws AppError — 404 para no filtrar existencia a otro tenant
-     */
-    throw new AppError("NOT_FOUND", "Establecimiento no encontrado", 404);
-  }
-}
-
-/**
- * Propósito: Impide que un dueño abra por URL una cancha de otro tenant.
- */
-export async function assertViewerCanSeeField(fieldId: number): Promise<void> {
-  const session = await getSession();
-  if (!shouldSeeOnlyOwnedVenues(session)) {
-    /**
-     * Output:
-     * Side effects — Marketplace público, no restringe
-     */
-    return;
-  }
-  const owned = await listManagedFields();
-  if (!owned.some((field) => field.id === fieldId)) {
-    /**
-     * Output:
-     * @throws AppError — 404 para no filtrar existencia a otro tenant
-     */
-    throw new AppError("NOT_FOUND", "Cancha no encontrada", 404);
-  }
+  return withOwnItems(getFieldCatalog, getManagedFieldCatalog, (field) => field.id);
 }
 
 export function filterFieldsByEstablishment(

@@ -26,11 +26,13 @@ import {
 import { EventStatusBadge, PaymentStatusBadge, RegistrationStatusBadge } from "@/features/events/event-badges";
 import { formatEntryFee, formatEventDates } from "@/features/events/event-format";
 import { EventTabs } from "@/features/events/event-registration-panel";
+import { VenueApproval } from "@/features/events/venue-approval";
 import { cn } from "@/shared/lib/cn";
 import { formatMoney } from "@/shared/lib/money";
 import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { useConfirmAction } from "@/shared/ui/confirm-dialog";
+import { TextField } from "@/shared/ui/input";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -64,7 +66,7 @@ async function sendJson(url: string, method: string, body?: unknown): Promise<st
 /**
  * Propósito: Panel del organizador para un evento.
  */
-export function EventAdminPanel({ detail }: { detail: EventDetail }) {
+export function EventAdminPanel({ detail, basePath }: { detail: EventDetail; basePath: string }) {
   const { t, intlLocale } = useI18n();
   const router = useRouter();
   const [feedback, setFeedback] = useState<Feedback>(null);
@@ -150,7 +152,7 @@ export function EventAdminPanel({ detail }: { detail: EventDetail }) {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link
-            href={`/admin/eventos/${event.eventId}/editar`}
+            href={`${basePath}/${event.eventId}/editar`}
             className="rounded-full border border-white/12 px-4 py-2 text-sm text-bone transition hover:bg-white/5"
           >
             {t("events.adminEdit")}
@@ -187,6 +189,7 @@ export function EventAdminPanel({ detail }: { detail: EventDetail }) {
         </Alert>
       ) : null}
 
+      <VenueApproval detail={detail} runAction={runAction} />
       <EventTabs tabs={tabs} />
     </div>
   );
@@ -232,7 +235,10 @@ function LifecycleSection({
         <h2 className="font-display text-lg text-bone">{t("events.lifecycleTitle")}</h2>
         <div className="flex flex-wrap gap-2">
           {event.status === "draft" ? (
-            <Button onClick={() => confirm(t("events.confirmPublishTitle"), t("events.confirmPublishDescription"), { action: "publish" })}>
+            <Button
+              disabled={event.organizerId != null && event.venueApproval !== "approved"}
+              onClick={() => confirm(t("events.confirmPublishTitle"), t("events.confirmPublishDescription"), { action: "publish" })}
+            >
               {t("events.actionPublish")}
             </Button>
           ) : null}
@@ -383,11 +389,14 @@ function RegistrationsSection({
                             event: event.name,
                           })}
                         />
-                        <OpenConversationButton
-                          subjectType="event_registration"
-                          subjectId={team.registrationId}
-                          label={t("messaging.writeInApp")}
-                        />
+                        {/* El chat es entre el equipo y la sede: un creador externo escribe por fuera. */}
+                        {event.organizerId == null || detail.viewer.canDecideVenue ? (
+                          <OpenConversationButton
+                            subjectType="event_registration"
+                            subjectId={team.registrationId}
+                            label={t("messaging.writeInApp")}
+                          />
+                        ) : null}
                       </div>
                     </div>
                   ) : null}
@@ -404,6 +413,14 @@ function RegistrationsSection({
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
+                {ACTIVE_REGISTRATION_STATUSES.includes(team.status) ? (
+                  <Link
+                    href={`/eventos/${event.eventId}/inscripcion/${team.registrationId}/plantel`}
+                    className="rounded-full border border-white/12 px-4 py-2 text-sm text-bone transition hover:bg-white/5"
+                  >
+                    {t("sheets.rosterManage")}
+                  </Link>
+                ) : null}
                 {team.status === "pending_approval" ? (
                   <Button variant="secondary" onClick={() => manage(team, { action: "approve" })}>
                     {t("events.regApprove")}
@@ -624,7 +641,7 @@ function MatchEditor({
   isEditable: boolean;
 }) {
   const { t } = useI18n();
-  const [mode, setMode] = useState<"none" | "schedule" | "result">("none");
+  const [mode, setMode] = useState<"none" | "schedule" | "result" | "scorekeeper">("none");
   const [isSaving, setIsSaving] = useState(false);
   const fields = detail.fields ?? [];
   const isPlayed = isMatchPlayed(match);
@@ -641,6 +658,7 @@ function MatchEditor({
   const [homePenalties, setHomePenalties] = useState<number | "">(match.homePenalties ?? "");
   const [awayPenalties, setAwayPenalties] = useState<number | "">(match.awayPenalties ?? "");
   const [walkover, setWalkover] = useState(match.status === "walkover");
+  const [scorekeeperEmail, setScorekeeperEmail] = useState(match.scorekeeperEmail ?? "");
   const needsPenalties = match.stage === "knockout" && homeScore === awayScore;
 
   /**
@@ -676,6 +694,18 @@ function MatchEditor({
     });
     setIsSaving(false);
     if (ok) setMode("none");
+  }
+
+  /**
+   * Propósito: Asigna el planillero; null lo quita.
+   */
+  async function saveScorekeeper(email: string | null) {
+    setIsSaving(true);
+    const ok = await mutate(`${url}/scorekeeper`, "PUT", { email });
+    setIsSaving(false);
+    if (!ok) return;
+    if (email === null) setScorekeeperEmail("");
+    setMode("none");
   }
 
   const actionButton = (label: string, onClick: () => void, tone: "default" | "danger" = "default") => (
@@ -718,10 +748,51 @@ function MatchEditor({
             <div className="flex flex-wrap gap-1.5">
               {!isPlayed ? actionButton(match.startsAt ? t("events.matchReschedule") : t("events.matchSchedule"), () => setMode(mode === "schedule" ? "none" : "schedule")) : null}
               {actionButton(isPlayed ? t("events.matchEditResult") : t("events.matchResult"), () => setMode(mode === "result" ? "none" : "result"))}
+              {actionButton(t("sheets.scorekeeper") + (match.scorekeeperEmail ? " ✓" : ""), () => setMode(mode === "scorekeeper" ? "none" : "scorekeeper"))}
+              <Link
+                href={`/planillas/${detail.event.eventId}/${match.matchId}`}
+                className="rounded-full border border-lime/40 px-3 py-1 text-xs text-lime transition hover:bg-lime/10"
+              >
+                {t("sheets.openSheet")}
+              </Link>
             </div>
           ) : null
         }
       />
+      {mode === "scorekeeper" ? (
+        <form
+          className="space-y-3 rounded-2xl border border-white/10 bg-pitch p-4"
+          onSubmit={(submitEvent) => {
+            submitEvent.preventDefault();
+            void saveScorekeeper(scorekeeperEmail.trim());
+          }}
+        >
+          <TextField
+            id={`scorekeeper-${match.matchId}`}
+            label={t("sheets.scorekeeperEmail")}
+            hint={t("sheets.scorekeeperHint")}
+            type="email"
+            required
+            maxLength={255}
+            autoComplete="off"
+            value={scorekeeperEmail}
+            onChange={(changeEvent) => setScorekeeperEmail(changeEvent.target.value)}
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" isLoading={isSaving}>
+              {t("sheets.scorekeeperAssign")}
+            </Button>
+            {match.scorekeeperEmail ? (
+              <Button variant="ghost" disabled={isSaving} onClick={() => saveScorekeeper(null)}>
+                {t("sheets.scorekeeperRemove")}
+              </Button>
+            ) : null}
+            <Button variant="ghost" onClick={() => setMode("none")}>
+              {t("events.matchCancel")}
+            </Button>
+          </div>
+        </form>
+      ) : null}
       {mode === "schedule" ? (
         <div className="space-y-3 rounded-2xl border border-white/10 bg-pitch p-4">
           {fields.length === 0 ? (

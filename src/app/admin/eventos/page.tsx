@@ -1,4 +1,5 @@
 import { requireAdminModule } from "@/application/admin-access";
+import { requireSession } from "@/core/auth/session";
 import { getTranslator } from "@/core/i18n/get-locale";
 import { listManagedEvents } from "@/data/event.repository";
 import { EventAdminList } from "@/features/events/event-admin-list";
@@ -24,11 +25,14 @@ export async function generateMetadata(): Promise<Metadata> {
  * módulo 'events' habilitado por el super admin.
  */
 export default async function AdminEventsPage() {
-  const [{ t }, , events] = await Promise.all([
+  const [{ t }, , session, managed] = await Promise.all([
     getTranslator(),
     requireAdminModule("events"),
+    requireSession(),
     listManagedEvents(),
   ]);
+  // Los que organiza como creador externo van en "Mis torneos".
+  const events = managed.filter((event) => event.organizerId !== session.id);
   const activeStatuses = ["registration_open", "registration_closed", "in_progress"];
   const stats = [
     { label: t("events.statEvents"), value: events.length },
@@ -76,7 +80,7 @@ export default async function AdminEventsPage() {
               </div>
             ))}
           </dl>
-          <EventAdminList events={events} />
+          <EventAdminList events={events} basePath="/admin/eventos" />
         </>
       )}
     </div>

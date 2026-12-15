@@ -1,5 +1,4 @@
 import { getFieldBookingContext } from "@/application/booking";
-import { assertViewerCanSeeField } from "@/application/catalog";
 import { APP_TIMEZONE } from "@/core/config/app";
 import { getSession } from "@/core/auth/session";
 import { getTranslator } from "@/core/i18n/get-locale";
@@ -45,7 +44,6 @@ export default async function FieldDetailPage({
       getTranslator(),
       getFieldBookingContext(fieldId),
       listReservationsByField(fieldId),
-      assertViewerCanSeeField(fieldId),
     ]);
     const today = toDateInputValue();
     const slots = buildDaySlots(today, reservations, APP_TIMEZONE);

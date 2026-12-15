@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   buildBracketColumns,
   formatScore,
+  getEventAdminPath,
   getFreeSeats,
   getKnockoutRoundKey,
   getNextLifecycleAction,
@@ -38,6 +39,7 @@ function match(partial: Partial<EventMatch>): EventMatch {
     notes: "",
     homeTeamName: "A",
     awayTeamName: "B",
+    scorekeeperEmail: null,
     fieldName: null,
     ...partial,
   };
@@ -106,4 +108,11 @@ test("valida acciones y resultados antes de llamar al backend", () => {
     true,
   );
   assert.equal(createEventSchema.safeParse({ name: "Copa" }).success, false);
+});
+
+test("cada quien administra el torneo desde su panel", () => {
+  assert.equal(getEventAdminPath({ organizerId: 7 }, 7), "/mis-torneos");
+  assert.equal(getEventAdminPath({ organizerId: 7 }, 8), "/admin/eventos");
+  assert.equal(getEventAdminPath({ organizerId: null }, 7), "/admin/eventos");
+  assert.equal(getEventAdminPath({}, undefined), "/admin/eventos");
 });

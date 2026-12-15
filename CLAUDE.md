@@ -56,8 +56,12 @@ Nunca pongas `SESSION_SECRET` ni otras claves en código, en `NEXT_PUBLIC_*` ni 
 
 ## Roles
 
-- Jugador: registro, login, reservas.
+Son combinables: una persona puede jugar, tener sedes y crear torneos con la misma cuenta.
+
+- Jugador: registro, login, reservas. Ve el catálogo completo aunque también tenga sedes.
 - Staff (`admin`, `establishment_owner`, `manager`): CRUD de sedes y canchas, y confirmación de reservas.
+- Creador de torneos (`tournament_organizer`): se activa en `/perfil` y administra solo sus torneos en `/mis-torneos`. No es staff: sus mutaciones usan `requireEventManager()` y la sede aprueba el torneo antes de publicarse.
+- Planillero: no es un rol de cuenta. Se asigna por partido con el correo y llena la planilla en `/planillas`.
 
 ## Reglas de código
 

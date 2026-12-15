@@ -28,6 +28,13 @@ export const MOBILE_TAB_PREFERENCE: readonly string[] = [
   "/equipos",
 ];
 
+/** Sección pública que ya tiene su equivalente en el panel: no gasta otra pestaña del staff. */
+const PANEL_EQUIVALENT: Partial<Record<string, string>> = {
+  "/establecimientos": "/admin/establecimientos",
+  "/eventos": "/admin/eventos",
+  "/reservas": "/admin/reservas",
+};
+
 export interface MobileTabCandidate {
   href: string;
 }
@@ -61,7 +68,8 @@ export function pickMobileSectionTabs<T extends MobileTabCandidate>(
   for (const href of MOBILE_TAB_PREFERENCE) {
     if (picked.length >= max) break;
     const candidate = byHref.get(href);
-    if (candidate) picked.push(candidate);
+    const panelHref = PANEL_EQUIVALENT[href];
+    if (candidate && !(panelHref && byHref.has(panelHref))) picked.push(candidate);
   }
   /**
    * Output:

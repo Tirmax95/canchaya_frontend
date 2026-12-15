@@ -1,5 +1,5 @@
 import { AppError } from "@/core/errors/app-error";
-import { isAdmin, isStaff } from "@/core/auth/roles";
+import { isAdmin, isOrganizer, isStaff } from "@/core/auth/roles";
 import { requireSession } from "@/core/auth/session";
 import type { SessionUser } from "@/domain/user";
 
@@ -8,6 +8,28 @@ import type { SessionUser } from "@/domain/user";
  * (solo lectura) nunca muta, aunque el backend también lo bloquee.
  */
 export async function requireStaff(): Promise<SessionUser> {
+  /**
+   * Output:
+   * @returns SessionUser — Staff autenticado
+   */
+  return requireWriteAccess(isStaff);
+}
+
+/**
+ * Propósito: Exige staff o creador de torneos. A qué torneos llega cada uno lo valida el backend.
+ */
+export async function requireEventManager(): Promise<SessionUser> {
+  /**
+   * Output:
+   * @returns SessionUser — Puede administrar torneos
+   */
+  return requireWriteAccess((user) => isStaff(user) || isOrganizer(user));
+}
+
+/**
+ * Propósito: Sesión con permiso de escritura que cumple la regla de rol.
+ */
+async function requireWriteAccess(isAllowed: (user: SessionUser) => boolean): Promise<SessionUser> {
   const session = await requireSession();
   if (session.isReadOnly) {
     /**
@@ -16,10 +38,10 @@ export async function requireStaff(): Promise<SessionUser> {
      */
     throw new AppError("FORBIDDEN", "La vista \"ver como\" es de solo lectura", 403);
   }
-  if (!isStaff(session)) {
+  if (!isAllowed(session)) {
     /**
      * Output:
-     * @throws AppError — 403 si el usuario no es staff
+     * @throws AppError — 403 si el rol no alcanza
      */
     throw new AppError(
       "FORBIDDEN",
@@ -30,7 +52,7 @@ export async function requireStaff(): Promise<SessionUser> {
 
   /**
    * Output:
-   * @returns SessionUser — Staff autenticado
+   * @returns SessionUser — Sesión autorizada
    */
   return session;
 }

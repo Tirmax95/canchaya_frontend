@@ -25,6 +25,7 @@ export type SideMenuIcon =
   | "bookings"
   | "profile"
   | "messages"
+  | "sheets"
   | "home"
   | "menu";
 
@@ -60,6 +61,7 @@ const MENU_ICON_PATHS: Record<SideMenuIcon, string> = {
   bookings: "M7 3v3m10-3v3M4 8h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm3 8 2.5 2.5L16 10",
   profile: "M20 21v-1a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v1M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",
   news: "M5 4h11a1 1 0 0 1 1 1v14a1 1 0 0 0 1 1H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1Zm12 5h2a1 1 0 0 1 1 1v8a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3",
+  sheets: "M9 4h6v3H9V4Zm0 1.5H6a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6.5a1 1 0 0 0-1-1h-3M9 12h6M9 16h4",
   home: "M3 11 12 4l9 7M5 9.5V20h5v-6h4v6h5V9.5",
   menu: "M4 7h16M4 12h16M4 17h16",
   messages: "M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-5 4v-4h-.5A1.5 1.5 0 0 1 4 15.5v-9Z",

@@ -9,6 +9,8 @@ const PROTECTED_PREFIXES = [
   "/retos",
   "/partidos/nuevo",
   "/seguridad",
+  "/mis-torneos",
+  "/planillas",
 ];
 /** Rutas con sesión dentro de secciones públicas (p. ej. pagar la inscripción a un evento). */
 const PROTECTED_PATTERNS = [/^\/eventos\/\d+\/inscripcion(\/|$)/];
@@ -121,6 +123,8 @@ export const config = {
     "/retos/:path*",
     "/partidos/nuevo",
     "/seguridad",
+    "/mis-torneos/:path*",
+    "/planillas/:path*",
     "/eventos/:id/inscripcion/:path*",
   ],
 };

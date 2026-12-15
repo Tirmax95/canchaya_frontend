@@ -2,7 +2,7 @@ import { requestAuthedBackend, requestBackend } from "@/core/http/backend-client
 import { getSession, writeSession } from "@/core/auth/session";
 import { AppError } from "@/core/errors/app-error";
 import { toPublicUser, toUserRoles } from "@/data/mappers";
-import type { LoginInput, ProfileInput, RegisterInput } from "@/domain/schemas";
+import type { ActivateRoleInput, LoginInput, ProfileInput, RegisterInput } from "@/domain/schemas";
 import type { PublicUser, SessionUser } from "@/domain/user";
 
 interface AuthEnvelope {
@@ -334,4 +334,15 @@ export async function updateUserProfile(
    * @returns PublicUser — Perfil actualizado
    */
   return toPublicUser((payload.user ?? {}) as object);
+}
+
+/**
+ * Propósito: Suma un rol a la cuenta propia.
+ */
+export async function activateOwnRole(input: ActivateRoleInput): Promise<void> {
+  await requestAuthedBackend({ path: "/auth/me/roles", method: "POST", body: input });
+  /**
+   * Output:
+   * Side effects — Rol activo desde la siguiente petición
+   */
 }

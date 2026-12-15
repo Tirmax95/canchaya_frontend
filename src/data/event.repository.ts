@@ -24,6 +24,8 @@ const EVENT_ACTION_PATHS: Record<EventActionInput["action"], string> = {
   cancel: "cancel",
   regenerate_fixture: "fixture",
   generate_knockout: "knockout",
+  approve_venue: "venue-approval",
+  reject_venue: "venue-approval",
 };
 
 /**
@@ -74,6 +76,7 @@ export async function getEventDetail(eventId: number): Promise<EventDetail> {
     standings: asArray(payload.standings),
     viewer: {
       canManage: payload.viewer?.canManage === true,
+      canDecideVenue: payload.viewer?.canDecideVenue === true,
       myRegistrations: asArray(payload.viewer?.myRegistrations),
     },
   };
@@ -140,7 +143,10 @@ export async function runEventAction(eventId: number, input: EventActionInput): 
   await requestAuthedBackend({
     path: `/events/${eventId}/${EVENT_ACTION_PATHS[action]}`,
     method: "POST",
-    body,
+    body:
+      action === "approve_venue" || action === "reject_venue"
+        ? { approve: action === "approve_venue", ...body }
+        : body,
   });
   /**
    * Output:

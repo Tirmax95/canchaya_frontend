@@ -39,7 +39,7 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
   return (
     <div className="mx-auto max-w-4xl space-y-6 sm:space-y-8">
       <PageHeader kicker={t("events.adminEdit")} title={detail.event.name} />
-      <EventForm venues={venues} event={detail.event} />
+      <EventForm venues={venues} event={detail.event} basePath="/admin/eventos" />
     </div>
   );
 }

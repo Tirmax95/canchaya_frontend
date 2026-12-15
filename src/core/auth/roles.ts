@@ -27,26 +27,6 @@ export function isAdmin(user: Pick<SessionUser, "roles">): boolean {
 }
 
 /**
- * Propósito: Dueño o manager ve solo sus sedes. Admin y jugadores ven el marketplace.
- */
-export function shouldSeeOnlyOwnedVenues(
-  user: Pick<SessionUser, "roles"> | null,
-): boolean {
-  if (!user) {
-    /**
-     * Output:
-     * @returns boolean — Anónimo ve el catálogo público
-     */
-    return false;
-  }
-  /**
-   * Output:
-   * @returns boolean — True si hay que ocultar sedes de otros tenants
-   */
-  return isStaff(user) && !isAdmin(user);
-}
-
-/**
  * Propósito: True para admin, owner o manager. Evita repetir la lista STAFF.
  */
 export function isStaff(user: Pick<SessionUser, "roles">): boolean {
@@ -55,6 +35,18 @@ export function isStaff(user: Pick<SessionUser, "roles">): boolean {
    * @returns boolean — True si puede administrar catálogo/reservas
    */
   return hasAnyRole(user, STAFF_ROLES);
+}
+
+/**
+ * Propósito: True si creó la capacidad de organizar torneos en su perfil. No da acceso a la
+ * administración de sedes.
+ */
+export function isOrganizer(user: Pick<SessionUser, "roles">): boolean {
+  /**
+   * Output:
+   * @returns boolean — True si es creador de torneos
+   */
+  return hasAnyRole(user, ["tournament_organizer"]);
 }
 
 /**

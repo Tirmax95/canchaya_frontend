@@ -1,4 +1,4 @@
-import { requireStaff } from "@/core/auth/guards";
+import { requireEventManager } from "@/core/auth/guards";
 import { AppError } from "@/core/errors/app-error";
 import { handleRoute, parsePositiveIntParam, readJsonBody } from "@/core/http/route";
 import { clearEventMatch, updateEventMatch } from "@/data/event.repository";
@@ -26,7 +26,7 @@ async function readIds(context: MatchRouteContext) {
  */
 export async function PUT(request: Request, context: MatchRouteContext) {
   return handleRoute(async () => {
-    await requireStaff();
+    await requireEventManager();
     const { eventId, matchId } = await readIds(context);
     const input = parseSchema(matchUpdateSchema, await readJsonBody(request));
     await updateEventMatch(eventId, matchId, input);
@@ -39,7 +39,7 @@ export async function PUT(request: Request, context: MatchRouteContext) {
  */
 export async function DELETE(request: Request, context: MatchRouteContext) {
   return handleRoute(async () => {
-    await requireStaff();
+    await requireEventManager();
     const { eventId, matchId } = await readIds(context);
     const kind = new URL(request.url).searchParams.get("kind");
     if (kind !== "schedule" && kind !== "result") {

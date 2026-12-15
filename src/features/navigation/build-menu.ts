@@ -6,7 +6,7 @@ import {
   getAdminAccess,
   type AdminAccess,
 } from "@/application/admin-access";
-import { isStaff } from "@/core/auth/roles";
+import { isOrganizer, isStaff } from "@/core/auth/roles";
 import type { SessionUser } from "@/domain/user";
 import { translateTenantModuleLabel } from "@/core/i18n/label-keys";
 import type { TranslateFn } from "@/core/i18n/translate";
@@ -28,13 +28,6 @@ export interface SideMenuModel {
   sections: SideMenuSection[];
 }
 
-/** Enlace público de Explorar que repite un módulo del panel; con el módulo activo se oculta. */
-const EXPLORE_ITEMS_COVERED_BY_MODULE: Partial<Record<string, TenantModule>> = {
-  "/eventos": "events",
-  "/establecimientos": "establishments",
-  "/reservas": "reservations",
-};
-
 /** Partidos, retos y equipos: el super admin los habilita por tenant para su staff. */
 const EXPLORE_MODULE_BY_HREF: Partial<Record<string, TenantModule>> = {
   "/partidos": "matches",
@@ -44,10 +37,14 @@ const EXPLORE_MODULE_BY_HREF: Partial<Record<string, TenantModule>> = {
 
 /**
  * Propósito: Enlaces generales de la app. Un jugador los ve todos. Para el staff
- * (`enabledModules` definido) Partidos/Retos/Equipos dependen de sus módulos, y Sedes,
- * Reservas y Eventos se ocultan si ya los tiene como módulo del panel: cada sección una vez.
+ * (`enabledModules` definido) Partidos/Retos/Equipos dependen de sus módulos. Sedes, Reservas y
+ * Eventos salen siempre: quien administra una sede también juega y reserva en otras.
  */
-function buildExploreItems(t: TranslateFn, enabledModules?: readonly TenantModule[]): SideMenuItem[] {
+function buildExploreItems(
+  session: SessionUser,
+  t: TranslateFn,
+  enabledModules?: readonly TenantModule[],
+): SideMenuItem[] {
   const items: SideMenuItem[] = [
     { href: "/partidos", label: t("nav.matches"), icon: "matches" },
     { href: "/retos", label: t("nav.challenges"), icon: "challenges" },
@@ -55,6 +52,10 @@ function buildExploreItems(t: TranslateFn, enabledModules?: readonly TenantModul
     { href: "/eventos", label: t("nav.events"), icon: "events" },
     { href: "/establecimientos", label: t("nav.venues"), icon: "venues" },
     { href: "/reservas", label: t("nav.bookings"), icon: "bookings" },
+    ...(isOrganizer(session)
+      ? [{ href: "/mis-torneos", label: t("nav.myTournaments"), icon: "events" as const }]
+      : []),
+    { href: "/planillas", label: t("nav.sheets"), icon: "sheets" },
   ];
   if (!enabledModules) {
     /**
@@ -65,15 +66,11 @@ function buildExploreItems(t: TranslateFn, enabledModules?: readonly TenantModul
   }
   /**
    * Output:
-   * @returns SideMenuItem[] — Staff: solo módulos habilitados y sin duplicar el panel
+   * @returns SideMenuItem[] — Staff: solo módulos habilitados
    */
   return items.filter((item) => {
     const requiredModule = EXPLORE_MODULE_BY_HREF[item.href];
-    if (requiredModule) {
-      return enabledModules.includes(requiredModule);
-    }
-    const coveringModule = EXPLORE_ITEMS_COVERED_BY_MODULE[item.href];
-    return !coveringModule || !enabledModules.includes(coveringModule);
+    return !requiredModule || enabledModules.includes(requiredModule);
   });
 }
 
@@ -129,7 +126,7 @@ export async function buildSideMenu(session: SessionUser, t: TranslateFn): Promi
   const access = isStaff(session) ? await loadStaffAccess() : null;
 
   if (!access) {
-    const exploreSection: SideMenuSection = { title: t("nav.explore"), items: buildExploreItems(t) };
+    const exploreSection: SideMenuSection = { title: t("nav.explore"), items: buildExploreItems(session, t) };
     /**
      * Output:
      * @returns SideMenuModel — Jugador (o staff sin acceso resuelto)
@@ -154,7 +151,7 @@ export async function buildSideMenu(session: SessionUser, t: TranslateFn): Promi
   }
   sections.push({
     title: t("nav.explore"),
-    items: buildExploreItems(t, access.enabledModules),
+    items: buildExploreItems(session, t, access.enabledModules),
   });
   const accountItems: SideMenuItem[] = [];
   if (access.isTenantOwner && access.enabledModules.includes("news")) {

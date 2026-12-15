@@ -34,6 +34,7 @@ export default async function NewEventPage() {
     <div className="mx-auto max-w-4xl space-y-6 sm:space-y-8">
       <PageHeader kicker={t("events.kicker")} title={t("events.adminNew")} />
       <EventForm
+        basePath="/admin/eventos"
         venues={establishments.map((establishment) => ({
           establishmentId: establishment.establishmentId,
           name: establishment.name,
